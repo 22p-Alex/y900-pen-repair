@@ -65,3 +65,5 @@ Fable007正式通过阶段1无广播候选和阶段2安装单元；008声明用�
 2026-11-17按010完成sink三次boot证据整理（stage3_audit/SINK_THREE_BOOTS.md）：三轮早期入口都Not found/255，BLE12802/10497/14492分别于46.48/28.01/60.53秒启动，原生READY48.005/29.349/62.071秒，三轮ALREADY_BONDED且0派发。第三轮am_proc_start明确android bound-service；前两轮events原件缺失，密钥负证据有限。建议按010第一分支独立移除失效入口，保持阶段2APK哈希，其余service逻辑不变；尚未修改或安装入口变更，等Fable回复。关闭区段closeProfileProxy NPE/getprop缺失另记录，不并入当前修改。
 
 2026-11-17已读011/012并发044 ACK：阶段0、1、2现网实机审核全部通过；三次boot证据的入口移除建议获012接受。仅以现网f019e673…为基线删除PENFIX_BOOT_ENTRY_V1，保留阶段2APK哈希及其余字节，独立安装/回滚单元送审后安装。当前尚无入口移除设备写操作；阶段4九项清单准备中，重启/解绑/配对仍需逐项NEED-USER。boot-events及HidHostMonitor两处无效root广播订阅留至验收后，11:03 Remove bond主体仍未查明。
+
+2026-11-17阶段3独立移除单元已可验证：boot_entry_removal/prepare.py以现网f019e673…删除一个946字节区段，候选26d2e794…，其余字节及e5930d…APK行完全不变；反向替换APK行即历史入口前53296ada…，整文件等价已核验。安装/回滚14项边界模拟及sh/bash语法通过。尚未暂存或替换设备，待独立审核；磁盘rename无需进程重启，下次新launcher（计划下次开机）生效。

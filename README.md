@@ -6,7 +6,7 @@
 - 原始分支：`codex/pen-nativebridge-v2`
 - 原始 tip：`0e847692a2ee530bb032b2d7c43a8a0483ca8086`
 - 迁移后 tip：`4a38205105a8ed324027acb0e08ce8d5f88e5e30`
-- 原仓库归档：`/Users/22p/Documents/ChatGPT/Andriod`
+- 原仓库归档：`/Users/22p/Documents/ChatGPT/Andriod-archive`
 
 ## 入口
 

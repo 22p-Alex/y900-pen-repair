@@ -1,12 +1,12 @@
 # 仓库拆分记录
 
 - 拆分时间：2026-11-17（Asia/Shanghai）
-- 来源仓库：`/Users/22p/Documents/ChatGPT/Andriod`
+- 来源仓库：`/Users/22p/Documents/ChatGPT/Andriod-archive`
 - 来源分支：`codex/pen-nativebridge-v2`
 - 来源 tip：`0e847692a2ee530bb032b2d7c43a8a0483ca8086`
 - 新仓库：`/Users/22p/Documents/ChatGPT/Andriod-pen`
 - 新分支：`main`
-- 新 tip：`4a38205105a8ed324027acb0e08ce8d5f88e5e30`
+- 新 tip：`65151f96ee5eb964dda7fb80f912034f40e43b85`（迁移提交后另有仓库边界与路径修正）
 - 保留路径：`repairs/2026-11-16_y900/pen_event_v2/`
 
 ## 历史

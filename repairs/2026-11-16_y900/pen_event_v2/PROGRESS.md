@@ -95,3 +95,5 @@ Fable007正式通过阶段1无广播候选和阶段2安装单元；008声明用�
 2026-11-17第1项用户初始静置确认连接正常、无自动弹窗；按013记已知缺口，保存原状态后真实取放用户确认功能正常，316448 REAL_INPUT、330297显示/334812关闭=4515ms，初始与新吸附ALREADY_BONDED零派发。新boot宿主23135ms READY、系统MyDeviceAppProvider由com.heytap.mydevices启动，移除入口的新service没有BOOT_ENTRY调用；最终PID/starttime、真实加密ACL/HOGP及三个诊断字段正常。新boot第一次ADB在95.86秒，首次Encryption行未保留，不能推断前96秒无KEY_MISSING；后续物理显示晚于180秒在线采集，由模块/native完整增量保存，限度列明。launcher过渡后缀有无时间NPE/getprop/PID缺失，原栈保留但未直接归为新boot故障，无disable。081采集结束恢复原新boot大小，082送审，下一项2改用USB并单独询问重启授权。
 
 2026-11-17第2项有线冷启动准备完成，旧boot ec680710…现网/真实BONDED加密ACL/READY正常，活动及归档日志tar保存；083/084独立15秒旧boot全量采集rc0、stderr空、缓冲恢复一致、窗口无停止条件/派发。085请求先取笔并单独同意第2项一次重启；目前尚未执行，USB可用，后续先等宿主READY才吸附。
+
+2026-11-17第2项用户明确已取下并同意本次重启；最终实际UNDOCKED/真实BONDED核对通过，086/087只执行一次USB reboot rc0。088同主机任务等待USB恢复，新boot3524b7c6…首次root12.02秒，先存原值再扩16M/单独180秒采集；初始UNDOCKED、controller8153、厂商BLE11924/start2942、READY30539ms、新boot JSON request_none/null、真实加密ACL/HOGP正常。吸附前实时日志含非UTF8字节，按原始字节保存后容错分析，未见停止条件，Encryption success行尚未保留。089请用户做第一次吸附显示，再书写后新吸附，尚待结果。

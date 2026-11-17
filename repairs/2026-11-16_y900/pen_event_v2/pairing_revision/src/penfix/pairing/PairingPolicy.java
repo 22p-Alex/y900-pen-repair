@@ -65,7 +65,7 @@ public final class PairingPolicy {
         }
         lastStable = "DOCKED";
         if (!enabled) {
-            if (active) consumed = true;
+            consumed = true; bonding = false; bondResultPending = false;
             stop(); return decision(Reason.BLUETOOTH_OFF, false, mac);
         }
         if (bond == BONDED) {
@@ -120,6 +120,7 @@ public final class PairingPolicy {
         return "";
     }
     public synchronized boolean permits(long token) { return dispatchBlock(token).isEmpty(); }
+    public synchronized boolean awaitingBondResult() { return bondResultPending; }
     public synchronized void close() { closed = true; generation++; stop(); }
     private void stop() { active = false; deadline = -1; retryAt = -1; }
     private Decision decision(Reason reason, boolean send, String mac) {

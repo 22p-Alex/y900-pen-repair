@@ -31,9 +31,12 @@ public final class PairingPolicyTest {
 
         p=new PairingPolicy();
         check(!event(p,"DOCKED",false,10,0).send,"off no requests");
-        check(event(p,"DOCKED",true,10,500).send,"subsequent ON docked starts unsent round");
+        check(!event(p,"DOCKED",true,10,500).send,"ON without new attach does not reopen off round");
+        event(p,"UNDOCKED",true,10,501);
+        check(event(p,"DOCKED",true,10,502).send,"fresh attach after ON starts a round");
         event(p,"DOCKED",false,10,600);
         check(!event(p,"DOCKED",true,10,700).send,"off after send ends round");
+        check(!p.awaitingBondResult(),"Bluetooth OFF clears late-result observation qualification");
 
         p=new PairingPolicy();first=event(p,"DOCKED",true,10,0);
         event(p,"UNDOCKED",true,10,1);

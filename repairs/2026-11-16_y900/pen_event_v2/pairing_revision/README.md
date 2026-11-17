@@ -1,50 +1,71 @@
-# 控制器配对职责接管（阶段1，离线候选）
+# 控制器配对职责接管（阶段1，待独立审核）
 
-当前设备仍运行原controller.dex。本目录不改弹窗APK、ODM、service.sh、原控制器等待策略或蓝牙密钥。部署须经Fable审核，源码与配置先提交，设备备份并验证回滚。
+本版按 Fable `handoff/to-codex/005-stage-1-no-broadcast.md` 返工：删除 root 蓝牙广播订阅，只用现有物理边沿、真实线圈身份回调和本轮内有限检查。设备仍运行原控制器，没有安装本目录候选。此版不改弹窗 APK、ODM、service.sh、原控制器等待策略或蓝牙密钥。
 
-## 行为与来源
+## 状态与职责
 
-`PairingPolicy.java` 是实际生产决策类。已配对的目标永远不委托配对；真实NONE、蓝牙开启且吸附时开始一次有界轮次。BONDING之后不重发；失败回NONE、超时或已开始后关闭蓝牙，都消耗本次吸附资格。明确取下再吸附才重新允许。蓝牙原本关闭时尚未消耗资格，随后开启且仍吸附时可以发起。初次当前进程物理DOCKED快照按一次吸附处理，不读跨boot旧status.txt。
+生产 `PairingPolicy` 只把蓝牙栈真实 `BOND_BONDED` 当作已配对；不读 settings MAC 或 bt_config.conf。目标沿用现网 RomBluetooth/FactoryChargeState 固定身份 `DC:EB:4D:06:AC:79`；全0、全F、畸形地址拒绝。不同有效线圈地址只记 `IDENTITY_MISMATCH_FIXED_TARGET`，避免配对目标与现有连接/反馈目标不一致。策略支持已知身份优先、线圈有效地址回退、空地址扫描；当前单笔控制器固定目标，因此实际走已知地址一次委托。
 
-`PairingCoordinator.java` 在现有root控制器内运行。蓝牙广播使用真实HandlerThread；物理输入复用现有PhysicalDock读数，在所有厂商服务查询之前接入。稳定重复读数在入队、查询蓝牙之前去重，因此原有tick不会产生新配对任务。快速UNDOCKED→DOCKED分别捕获，不合并成最终值；bond事件携带自己的状态快照，避免BONDING→NONE被一次较晚查询抹掉。
+初次进程快照为 DOCKED 时按一次吸附处理。真实 NONE、蓝牙开启且本次资格未用过时委托现有 PenAutoPair。进入 BONDING 后不再重发，BONDED 停止并记成功；观察到 BONDING 再查询到 NONE 结束并记 `QUERY_BONDING_RETURNED_NONE`。明确取下再吸附才重新给资格；UNKNOWN 不当作取下，不重开。稳定重复物理读数在入队、查询之前去重。
 
-| 参数 | 值 | 依据 |
+**吸附时蓝牙关闭：记 BLUETOOTH_OFF 并消耗本次资格。蓝牙随后开启不自动发，需重新取下吸附。** 这是005明确接受的功能取舍。蓝牙在轮内关闭只能在下一个检查/真实事件查询或发送前校验发现；本版不能即时察觉蓝牙开关。事件驱动只适用于本版已有且可靠的输入，不能把查询正常等同于广播可用。
+
+每个物理快照保留自身边沿 token，快速 UNDOCKED→DOCKED 不合并；发送前除真实物理/蓝牙/bond 校验外，还检查即时 physicalRevision，避免 Handler 积压时旧轮借用后来吸附的状态。`DISPATCH_REVOKED` 汇总实际撤销条件：closed、物理离开/版本变化、策略代际/轮已停/BONDING、已过截止、适配器关闭/查询失败、bond 不是 NONE。发送资格保守消耗，撤销不自动补发。
+
+## 检查预算与结果语义
+
+| 参数 | 值 | 来源/用途 |
 | --- | --- | --- |
-| ROUND_TIMEOUT_MS | 45000 | ODM c17fix_pen.conf 的PEN_AUTOPAIR_WAIT_SEC=45 |
-| UNKNOWN_RETRY_INTERVAL_MS | 10000 | ODM PEN_AUTOPAIR_RESCAN_SEC=10 |
-| MAX_KNOWN_ATTEMPTS | 1 | 真实新边沿请求成功；静止吸附两次失败；避免重复提示 |
-| MAX_UNKNOWN_ATTEMPTS | 5 | t=0/10/20/30/40秒，严格限于45秒轮内 |
-| COMMAND_TIMEOUT_MS | 3000 | 本次正常异步am命令约41ms；这里只约束命令子进程，不当作硬件配对上限 |
+| ROUND_TIMEOUT_MS | 45000ms | ODM PEN_AUTOPAIR_WAIT_SEC=45，协调器本轮截止 |
+| UNKNOWN_RETRY_INTERVAL_MS | 10000ms | ODM PEN_AUTOPAIR_RESCAN_SEC=10 |
+| MAX_KNOWN_ATTEMPTS | 1 | 避免重复配对框；阶段0真实新边沿的一次请求已成功 |
+| MAX_UNKNOWN_ATTEMPTS | 5 | t=0/10/20/30/40秒，限于45秒内 |
+| RESULT_CHECKPOINT_OFFSETS_MS | 2000/8000/16000/32000ms | 固定四个一次性检查点，另有45秒截止查询 |
+| COMMAND_TIMEOUT_MS | 3000ms | 只限制 am 子进程；不表示笔配对必须3秒完成 |
 
-未知地址重发是本轮的一次性定时器，结束后移除；没有常驻轮询。PenAutoPair的默认预算8000ms：有效地址先直接createBond并最多等待5000ms，未完成再扫描至少3000ms；空mac直接扫描8000ms。正常10秒间隔大于8秒扫描预算，但组件没有外部完成回调，不能证明极端调度停顿时旧线程已退出。吸附充电停止广播时，有限重发也不能保证配对成功。
+2/8秒检查点参考阶段0约1.8秒弹配对框、约8.6秒确认的实际时段；16/32秒给较慢确认两个观察机会。它们是有界诊断取样的工程选择，不保证捕捉瞬时 BONDING，也不是硬件配对成功上限。调度器只保留一个下一次待执行回调，选固定检查点、未知地址重发点、截止中的最早时刻；错过的检查点跳过，不补发积压动作。已知地址正常轮最多四个附加检查及一个截止检查；真实物理/变化的线圈事件另可查询。重复相同线圈身份在轮内不触发额外查询。
 
-目标沿用现网RomBluetooth及FactoryChargeState的固定身份DC:EB:4D:06:AC:79。生产policy支持有效已知身份优先、再用FactoryChargeEvent.mac；拒绝全0、全F、畸形地址。现网单笔版本若线圈报告另一有效地址，记录IDENTITY_MISMATCH_FIXED_TARGET并保持目标，避免只改配对却让连接、反馈和身份门仍指向旧笔。该限制不会静默切换另一支笔。
+到45秒真实仍为 BONDING，或先观察到 BONDING 而到期查询失效，记 `ROUND_DEADLINE_WHILE_BONDING`，清空定时器，保留本次结果关联；同时写真实 `bond_state`，未知不伪装成 BONDING。以后同次吸附真实线圈回调触发查询：BONDED 记 `PAIRING_SUCCEEDED`，NONE 记明确查询失败，确认终态后不再对重复身份查询。取下、蓝牙明确关闭、终态失败或进程退出清除关联。
 
-PairReceiver会对任何名字含Lenovo Tab Pen的已配对设备直接跳过，这与控制器的精确目标判据不同。本版不改该APK；发送后没有观察到BONDING/BONDED时记录DELEGATE_NO_BOND_PROGRESS_OBSERVED。没有ACL/配对请求事件的失败、出现提示后的失败、明确拒绝分别记录；未收到事件只能证明缺少观测，不能证明硬件故障。`dock_to_dispatch_ms`及`query_ms`保留真实边沿到派发的延迟。发送前不睡眠或预先扫描，真实身份/蓝牙校验仍保留。
+**截止之后没有定时查询。若没有新的物理/线圈输入，协调器无法知道迟到确认的终态；它会保留“截止时仍在配对”，而不会编造失败。** 迟到观察只响应现有线圈回调，不新建轮外循环。未观察到 BONDING 到期记 `QUERY_NO_BOND_PROGRESS_OBSERVED`，只表示缺少取样进展，不表示笔坏了、用户拒绝或配对框没出现。删除所有依赖广播的 AUTH_REJECTED/AFTER_PROMPT/AFTER_PEER_EVENT 分类；细分原因用带 UID 的原始蓝牙日志与 dumpsys 核对。
 
-协调器只取消自己的待发、子进程和重发，不调用createBond/removeBond/connectGatt/cancelBondProcess，也不替用户开启蓝牙或确认配对；既有组件已经受理的系统配对可继续。日志DELEGATE_ACCEPTED只表示am命令成功返回，不表示配对已成功。
+PenAutoPair 的8秒默认预算和控制器45秒窗口是不同职责：有效地址先 directBond 等最多5秒，未完成再扫描至少3秒；空MAC直接扫描8秒。DELEGATE_ACCEPTED 只表示 am 正常返回。协调器不调用 createBond/removeBond/connectGatt/cancelBondProcess/enable，不确认配对；它只能取消自己的待发、子进程和定时器，既有组件已受理的系统配对仍可继续。
 
-来源：`../reviewer/fable-review/work/smali/com/futureharmony/penautopair/PairReceiver.smali`；`../reviewer/fable-review/c17fix_pen.conf`与`pen_hall.sh`；`../handoff/to-codex/003-stage-0-review-and-stage-1-design.md`。Android广播常量与unbond reason使用Android35 API及[AOSP BluetoothDevice.java](https://android.googlesource.com/platform/packages/modules/Bluetooth/+/refs/heads/main/framework/java/android/bluetooth/BluetoothDevice.java)；日志只在reason=2时标记明确AUTH_REJECTED。
+## 延迟的准确定义（004 C1）
 
-## 构建与保留性
+现网 dex 中 DockEventWatcher 阻塞 netlink `Os.poll(...,-1)`，Hall cue 调 `signal()`，充电事件进入 FactoryChargeInbox 后也会释放 Semaphore。控制器 `tryAcquire(waitMillis,...)` 可以被事件提前唤醒；不是一律等下一拍。它仍保留亮屏250ms/息屏1000ms等待兜底，蓝牙服务 unavailable 时是亮屏1000ms/息屏5000ms；本阶段不改这条原策略。
+
+设 $t_h$ 为霍尔硬件翻转，$t_s$ 为控制器调用 observe 看到 DOCKED，$t_a$ 为派发前记录时刻：
+
+$$L_{\rm logged}=t_a-t_s,\qquad L_{\rm hardware}=t_a-t_h=(t_s-t_h)+L_{\rm logged}.$$
+
+`dock_to_dispatch_ms` 只给 $L_{\rm logged}$，包括协调器排队与发送前蓝牙检查，不含硬件到控制器采样、am执行、配对框/确认时间。`query_ms` 是单次协调器查询用时。上式不能把日志列值当作霍尔端到端延迟。
+
+如果控制器已在 Semaphore 等待且收到有效 cue，等待会立即结束；如果它正在执行 Binder、Settings 或 helper，事件只能留下唤醒资格，先完成当前工作。无事件时“等待部分”由上述250/1000/5000ms上界约束，但总体还要加驱动、调度和未完成操作，没有可证明的硬实时上界。本次当前boot记录9个 DOCK_EVENT_SAMPLE，全部为取笔，event_age_ms=0–3；没有吸附样本，不能据此声称吸附最坏3ms。
+
+依据：固定现网071801d4…的 `dexkit/roundtrip/smali/penfix/ControllerDaemon.smali` 中 waitMillis、signal、lambda$run$7/8，DockEventWatcher.smali 与 DockEventFilter.smali；只读原始资料 `../handoff/evidence/stage-1-a-controller-readonly.txt`。inbox旧源码不是本版生产dex的完整替代证据。
+
+## 日志消费者与轮转（004 C3）
+
+协调器通过原 ControllerDaemon 实例的私有同步 `log(String)` 写入。所有生产 controller.log 写入、262144字节轮转和新文件 append 共享同一 monitor；协调器不保留旧文件描述符、不直接 FileOutputStream 追加。新增锁竞争/轮转测试验证旧文件不再收到协调器行，原 STATE 和 PAIR_COORD 都在当前文件。反射/写入失败把原行与错误写到 launcher stdout；磁盘故障不宣称不存在。旧轮转保留一份归档、以后覆盖归档是原来的保留策略。
+
+NativeBootEvents 确实 FileObserver 观察 controller.log；新行会产生文件事件，可能增加开机180秒窗口内的恢复检查。EventGate 合并250ms内的事件，单worker执行，结束后观察器退出；本版不改它，不能宣称新增日志零开销。恢复 helper 的 nr_link 仅解析第二列 START/STATE，并与 status.txt 精确比对，PAIR_COORD 第二列不匹配。retire-hall读 status/PID；NativeBridge读Settings和自身状态；未找到其他生产解析器会把 PAIR_COORD 当作控制器状态。历史诊断脚本/人工tail可以显示额外行。
+
+## 协调器不启动的条件（004 C4）
+
+Controller.active 来自启动命令的 active/observe 参数；observe 模式是 false。现网 service.sh 始终启动 `penfix.ControllerDaemon /data/adb/modules/pen_controller active 0`，并非由当前 connected/allowed/awake 决定 active。模块 disable/stop、launcher等待蓝牙、进程启动/锁/SDK37/RomBluetooth初始化失败会让控制器没运行到注入点；同一进程协调器已存在不会重复启动；创建线程/日志入口失败写 START_FAILED，保持原控制器行为。蓝牙初始关闭但控制器尚存时，协调器可以存在，只是本次吸附不委托。
+
+## 构建、审核与验收
 
 ```sh
 bash /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/run-tests.sh
 python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/build.py
 ```
 
-build.py先核对现网基线哈希071801d451db85347f0457139940ea6e92fae6e38f84a63d9918c4cd5c1bc68d，再建立同工具往返基线。原137类往返逐字一致；候选只改变ControllerDaemon.run及其charge-event回调两方法，其余136原类及其他原方法、字段、注解不变。新增类仅在penfix/pairing/，核验其dex不调用禁止API。输出controller.dex及证据build-manifest.json留本地，不提交构建产物。
+build.py校验原controller SHA256 071801d451db85347f0457139940ea6e92fae6e38f84a63d9918c4cd5c1bc68d；137原类往返逐字一致。候选仍只改 ControllerDaemon.run 与 charge回调两方法；其他136类、其他原方法/字段/注解不变。新增类仅 pairing 命名空间，不含 receiver注册或禁止蓝牙API。每次重建同步 evidence/controller-injection.diff 和 build-manifest.json，产物、缓存、密钥不提交。最终host结果见 test-runtime/TEST_REPORT.md；它证明真实类事件/检查契约，不能证明硬件连接或实机功耗。
 
-实际生产policy的44条断言通过；独立host fixture直接编译实际Coordinator，13项/75条断言通过，覆盖订阅、稳定读数无任务/查询、快速双边沿、BONDED无派发、后开蓝牙、退出清理、BONDING→NONE状态快照及失败诊断。run-tests.sh统一运行两套测试；fixture不会连接设备，宿主没有/system/bin/am，进入派发只会失败为IOException。虚拟时钟和宿主线程验证事件契约，不能证明ROM广播一定送达、真实边沿延迟或硬件连接成功。
+安装/回滚脚本仍只原子替换 controller.dex、双哈希校验、保存权限及restorecon，不自动重启。备份 `/data/local/tmp/pen-pairing-backup-<候选哈希>/controller.dex`。审核通过、源码配置已提交后，另发 NEED-USER 说明只终止现有控制器让现网launcher重启的精确PID/starttime校验、备份与回滚命令；未同意前不执行。阶段2APK独立审核和回滚，不捆绑。
 
-## 设备备份与回滚（尚未执行）
+005替代004的广播验收门：重启后先核对 COORDINATOR_READY bluetooth_broadcasts=unused，物理边沿产生 PHYSICAL_EDGE 决策，并确认真实查询可用；若查询报错立即停止验收。还需已配对不发、未配对新吸附发一次、取下撤销、慢确认BONDING截止不误失败、蓝牙关闭本次结束/重吸才发、息屏与冷启动等实机验收，全部配对框由用户确认。原Remove bond与KEY_MISSING根因仍未确定。
 
-审核通过后以当版build-manifest.json中的output_sha256为准，将候选和两份脚本推到/data/local/tmp，再用root执行install-controller.sh，参数为候选绝对路径和审核哈希。脚本要求现网文件仍等于固定基线，先把原文件cp -p备份到/data/local/tmp/pen-pairing-backup-<候选哈希>/controller.dex，验证原哈希，再在同模块目录临时文件写入并原子rename，保留权限并restorecon。
-
-回滚执行rollback-controller.sh，唯一参数为当版候选哈希；先核对备份=原哈希、现网=该候选，再原子恢复原文件。两脚本不自动重启服务或平板，避免没有用户参与就触发配对。替换磁盘文件不会更新已经加载dex的控制器进程；后续受控启动与物理验收另按handoff规则执行。它们只备份controller.dex，不能当作蓝牙密钥或整个模块的备份。
-
-## 仍需实机验收
-
-Fable方案的7项物理验收及额外两项：未配对且开机已吸附；未配对且一直吸附、之后开启蓝牙。两项可能发起但笔不响应，必须区分日志；取下重新吸附应有新的资格。冷启动和bond变化前启用带uid的原始日志采集。所有配对框由用户确认。
-
-主代理补查并修复了轮开始后UNKNOWN_BOND直至deadline的异常分支：到期判断先于未知状态返回，清除所有轮内定时器。新增policy前测失败，后测通过；真实Coordinator新增一次性deadline/0后续查询的回归，防止故障时后台空转。
+来源：Fable 001/004/005，`../reviewer/fable-review/c17fix_pen.conf`、PairReceiver.smali；stage0原始日志 pair-on-new-dock-v2-logcat.txt；[ROM只读推导](runtime-audit.md)。

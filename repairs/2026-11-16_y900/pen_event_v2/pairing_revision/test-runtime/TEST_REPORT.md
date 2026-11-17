@@ -4,13 +4,14 @@
 
 ## 结论
 
-- 最终结果：Policy **56 条断言通过**；Coordinator **19/19 场景通过，104 条断言，0 失败**。
-- 最近一次实际运行耗时：612 ms。
+- 最终结果：Policy **58 条断言通过**；真实 Coordinator **16/16 场景通过，137 条断言，0 失败**。
+- 最近一次实际运行耗时：695 ms。
 - 编译无警告：`runtime/compile-output.txt` 为 0 字节。
-- 测试直接编译真实 `../src/penfix/pairing/PairingCoordinator.java` 与 `PairingPolicy.java`；未复制生产逻辑。原12项由子代理完成；第13项修复UNKNOWN_BOND过期空转；本次新增第8–10项处理BONDING跨45秒的BONDED、NONE及查询失效路径，第11项验证DISPATCH_REVOKED列出全部实际条件。
-- 未连接设备、未执行 Git、未发真实配对广播。主机上 `/system/bin/am` 不存在；`run.sh` 若检测到该路径存在会拒绝运行。
+- 测试直接编译真实 `../src/penfix/pairing/PairingCoordinator.java` 与 `PairingPolicy.java`；没有复制生产状态机或在测试中另写 decision 实现。
+- 本版夹具只通过反射读取生产类 private static `instance`，再从该实例读取 `thread`、`handler` 和 `RESULT_CHECKPOINT_OFFSETS_MS`；不再依赖 `Context.Registration`。
+- 没有编辑生产源码、README、构建或运行入口、handoff；未连接设备、未发真实配对请求、未提交 Git。
 
-## 命令
+## 命令与实际结果
 
 从仓库根执行完整入口：
 
@@ -18,7 +19,14 @@
 bash /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/run-tests.sh
 ```
 
-`run-tests.sh` 先运行Policy测试，再调用`test-runtime/run.sh`。后者实际使用的编译与测试命令：
+实际最后输出：
+
+```text
+PairingPolicyTest PASS checks=58
+SUMMARY tests=16 passed=16 failed=0 assertions=137 elapsed_ms=695
+```
+
+`test-runtime/run.sh` 实际使用的编译与测试命令：
 
 ```bash
 javac -encoding UTF-8 -source 11 -target 11 -Xlint:all \
@@ -26,48 +34,52 @@ javac -encoding UTF-8 -source 11 -target 11 -Xlint:all \
 java -cp test-runtime/.build/classes penfix.pairing.PairingCoordinatorTest
 ```
 
-完整输出保存在 `test-runtime/runtime/run-output.txt`，各夹具的 `controller.log` 保存在 `test-runtime/runtime/<case>-<id>/controller.log`。
+完整输出保存在 `test-runtime/runtime/run-output.txt`，各夹具的 `controller.log` 保存在 `test-runtime/runtime/<case>-<id>/controller.log`。宿主不存在 `/system/bin/am`；所有实际启动命令 worker 的正常派发用例都先等待 `DELEGATE_COMMAND_FAILED`，再推进虚拟时钟。
 
 ## 被验证的生产源码
 
 | 文件 | SHA-256 |
 | --- | --- |
-| `src/penfix/pairing/PairingCoordinator.java` | `1765a79329c52d32d5d99c6a17244718d1f00fe8dec59362c7b06d5a895aca8f` |
-| `src/penfix/pairing/PairingPolicy.java` | `57bf4376fa252aa7dab2ed02a6e4f3652d60b17c1b6ca22ed0185f6e7ef3cfd1` |
+| `src/penfix/pairing/PairingCoordinator.java` | `e2f68e3d9a62cb4e9721a80a4b5fe5462caed11eb4c86740cf075b09efbecf33` |
+| `src/penfix/pairing/PairingPolicy.java` | `15e1d261f81b6977eb0206ec9b595e2e4644ce5191473d8e6e0453cd22a5aef1` |
+
+上述哈希与 `run-tests.sh` 本次输出的 `PRODUCTION_SHA256` 一致。运行结束时生产源码与 Policy测试仍是主代理工作区的未提交改动。
 
 ## 场景与断言数
 
 | # | 场景 | 断言数 | 验证点 |
 | --- | --- | ---: | --- |
-| 1 | `registration-and-running-looper` | 12 | 四个系统广播均注册；`RECEIVER_EXPORTED`；HandlerThread 的真实线程执行探针任务 |
-| 2 | `stable-dock-is-query-and-task-free` | 7 | 20 次重复 `DOCKED` 不增加 adapter/device/bonded-set 查询、Handler 任务、定时器或日志 |
-| 3 | `rapid-undock-dock-keeps-both-edges` | 7 | 暂停 Looper 后连续入队 `UNDOCKED`、`DOCKED`；两个快照按序处理，只产生一次派发 |
-| 4 | `bonded-never-runs-pairing-command` | 5 | 物理边沿、adapter 事件、bond 事件和再次吸附均不派发配对命令 |
-| 5 | `bluetooth-off-on-preserves-docked-request` | 6 | 蓝牙关时不派发；`STATE_OFF` 快照覆盖更晚的 true binder 值；`STATE_ON` 后仍吸附可请求；进入 dispatch 后因本机路径缺失记录 `IOException` |
-| 6 | `stop-unregisters-and-removes-timers` | 9 | 退出后注销 receiver、清空全部 Handler 任务/定时器、结束 looper 线程，后续虚拟时间推进不再回调 |
-| 7 | `bond-snapshot-bonding-none-stops-resend` | 14 | bond 查询始终为 `NONE` 时，仍按 `BONDING→NONE` extras 处理；不做延后 binder 读取；失败后无重发和残留定时器 |
-| 8 | `bonding-deadline-then-bonded-is-success` | 5 | BONDING 跨过 45 秒记录 `ROUND_DEADLINE_WHILE_BONDING`；清空定时器；同次吸附迟到的 BONDED 记录 `PAIRING_SUCCEEDED`，不记 `ALREADY_BONDED`，不重发 |
-| 9 | `bonding-deadline-then-none-remains-failure` | 4 | BONDING 到期后 NONE 保留既有 `PAIRING_FAILED_NO_PEER_EVENT` 分类；无重发；60 秒后无第二次 deadline |
-| 10 | `bonding-deadline-query-loss-then-bonded-is-success` | 6 | BONDING 后 binder 查询失效跨过 45 秒：只执行一次 deadline，无后续查询/定时器循环；随后 bond 事件 BONDED 记成功而非 `ALREADY_BONDED` |
-| 11 | `dispatch-revocation-lists-live-conditions` | 6 | 受控暂停 dispatch 前检查后同时制造 `dock=UNDOCKED`、`policy=generation_mismatch`、`bond_state=UNKNOWN(-1)`；日志逐项列出且保持零派发 |
-| 12 | `diagnostic-no-bond-progress` | 2 | 45 秒截止记录 `DELEGATE_NO_BOND_PROGRESS_OBSERVED` 与 `query_ms`，不重发 |
-| 13 | `unknown-bond-at-deadline-clears-timers` | 4 | 轮开始后bond查询失效至过期，只执行一次deadline，清除定时器，不形成立即调度/查询循环 |
-| 14 | `diagnostic-peer-event-failure` | 2 | ACL 事件单独记录，失败分类为 `PAIRING_FAILED_AFTER_PEER_EVENT` |
-| 15 | `diagnostic-prompt-failure` | 2 | 配对请求与 ACL 分开记录，失败分类为 `PAIRING_FAILED_AFTER_PROMPT` |
-| 16 | `diagnostic-auth-rejected` | 2 | `EXTRA_REASON=2` 映射为 `PAIRING_AUTH_REJECTED`，不重发 |
-| 17 | `identity-mismatch-is-diagnostic-only` | 3 | 线圈身份不同于固定目标时仅记录枚举日志，实际请求仍使用固定目标 |
+| 1 | `no-broadcast-ready-and-real-thread` | 17 | `Context.registerReceiver` 为 0；无 registration、无 `SUBSCRIBED`/广播事件路径；`COORDINATOR_READY` 声明广播未使用和 4 个检查点；生产 `handler` 与存活 `pen-pair-events` 线程执行真实探针；单 `checkpoint` Runnable 存在 |
+| 2 | `stable-dock-is-query-task-and-log-free` | 7 | 20 次重复 `DOCKED` 和同 MAC coil 读数不增加 adapter/device/bonded-set 查询、Handler 任务、定时器或日志 |
+| 3 | `rapid-undock-dock-keeps-both-edges` | 6 | Looper 暂停时快速 `UNDOCKED→DOCKED` 保留两个物理快照，只启动一轮且旧 revision 不被误判 |
+| 4 | `bonded-never-runs-pairing-command` | 5 | 初次与下一次吸附均为 `ALREADY_BONDED`；零派发、零命令失败、零请求、零定时器 |
+| 5 | `bluetooth-off-consumes-attachment-qualification` | 9 | 初次 DOCK 时蓝牙关闭记录 `BLUETOOTH_OFF` 并消耗资格；打开后 identity 或同 DOCK 不查询/不派发；只有新 `UNDOCKED→DOCKED` 才派发一次 |
+| 6 | `stop-clears-single-timer-and-thread` | 9 | 停止后 instance 为空、单 timer/task 清空、真实线程退出、`CLOSED source=SHUTDOWN`；无注册/注销；之后输入和时钟推进均无任务或日志 |
+| 7 | `physical-revision-revokes-stale-dispatch` | 5 | 在 dispatch 第二查询处设闸门，最终物理值恢复为 `DOCKED`；旧 worker 仍因 `physical_revision_changed` 撤销，未误报 dock 条件，也未发送命令 |
+| 8 | `dispatch-revocation-lists-live-conditions` | 7 | 同时制造物理撤销、revision 变化、generation mismatch 和 unknown bond；`DISPATCH_REVOKED conditions=...` 列出全部实际条件且零派发 |
+| 9 | `result-checkpoints-are-exactly-bounded` | 20 | 常量严格为 `{2000,8000,16000,32000}`；1999 ms 无查询，2/8/16/32 秒各查询一次，45 秒截止再查询一次；同 MAC 在 active 轮内不额外查询；45 秒后零 pending、零查询、零日志，已知目标仅派发一次 |
+| 10 | `unknown-bond-at-deadline-does-not-spin` | 5 | 查询在 45 秒为 `-1` 时记录 `QUERY_NO_BOND_PROGRESS_OBSERVED`，无 late-result 资格、零定时器；继续推进无查询循环和重发 |
+| 11 | `rapid-bonding-none-unobserved-is-no-progress` | 8 | 查询点之间快速 `BONDING→NONE` 时只记录实际查询到的 NONE 与未观察进展事实，不伪造 `BONDING_NO_RETRY` 或 `QUERY_BONDING_RETURNED_NONE` |
+| 12 | `late-bonded-after-deadline-succeeds` | 11 | 首次检查点观察 BONDING，跨 45 秒记录 `ROUND_DEADLINE_WHILE_BONDING` 并清空 timers；同 MAC 的真实 coil 回调查询到 BONDED，记录 `PAIRING_SUCCEEDED`，不记 `ALREADY_BONDED`、不重发 |
+| 13 | `late-none-after-deadline-is-explicit-failure` | 8 | BONDING 跨 deadline 后，同 MAC coil 回调查询到 NONE，固定记录 `QUERY_BONDING_RETURNED_NONE`；无重发，终态后不再查询 |
+| 14 | `late-query-loss-does-not-spin-then-bonded-succeeds` | 11 | BONDING 跨 deadline 时查询为 `-1`：只执行一次 deadline、保留 late-result 资格、无立即重调度；随后同 MAC coil 回调查询 BONDED 并记成功，不重发 |
+| 15 | `controller-log-rotation-shares-owner-monitor` | 5 | 持有原 Controller 私有同步 log monitor 时 Coordinator 无法越权轮转；释放后现有 controller 行和新协调器行共享同一轮转/追加路径 |
+| 16 | `identity-mismatch-keeps-fixed-target` | 4 | 首次 valid 但不匹配的 coil 身份只是存储和记录错配日志，不触发查询；实际请求仍使用固定目标 MAC |
 
-场景 1–7 对应原始七项要求；8–10 覆盖本次 B，11 覆盖 C2 条件日志，12–17 保留原诊断与过期回归。所有实际进入 dispatch 的用例都先记录 `DELEGATE_DISPATCHING`，随后因主机不存在 `/system/bin/am` 记录 `DELEGATE_COMMAND_FAILED ... error=IOException`，没有执行真实配对请求。
+## 无广播与有界性证据
 
-## 本次 B/C2 修改文件
+- 生产构造只启动 `HandlerThread("pen-pair-events")`，不调用任何 `Context.registerReceiver`；测试确认 register/unregister 计数均为 0。
+- 生产日志固定使用 `COORDINATOR_READY source=BOOTSTRAP bluetooth_broadcasts=unused result_checkpoints=4`；测试确认不存在 `SUBSCRIBED`、`DOCK_EVENT`、`BOND_EVENT`、`PEER_EVENT_OBSERVED`。
+- 一轮只保留一个 `checkpoint` Runnable；每次执行后按下一固定 offset 或 deadline 重新安排。检查点测试逐步推进 0→2→8→16→32→45 秒，并在 45 秒后推进 30 秒验证零 pending、零 bond 查询、零日志增长。
+- 所有查询快照断言读取真实日志中的 `adapter_enabled`、`bond_state`、`awaiting_bond_result` 和 `query_ms`；没有从测试内部状态推断原因。
+- 三条迟到结果用例都先通过真实检查点观察到 BONDING，再跨 deadline。45 秒后没有定时查询；只有真实 `PairingCoordinator.identity(KNOWN_MAC)` 回调可触发终态查询。
+- 快速 UND→DOCK 的 revision 用例在 dispatch 第二个 `isEnabled()` 处暂停 worker，并让最终 dock 采样仍为 `DOCKED`，专门验证 `physical_revision_changed` 防线，而不是只靠最终 dock 字符串撤销。
 
-- `src/penfix/pairing/PairingPolicy.java`
-- `src/penfix/pairing/PairingCoordinator.java`
-- `tests/PairingPolicyTest.java`
+## 本次测试修改文件
+
 - `test-runtime/tests/penfix/pairing/PairingCoordinatorTest.java`
-- `test-runtime/stubs/android/bluetooth/BluetoothAdapter.java`
 - `test-runtime/TEST_REPORT.md`
 
-`BluetoothAdapter.java` 只增加测试用查询闸门，使dispatch线程可在真实生产Coordinator的发送前检查处暂停，以稳定验证多条件撤销日志；不改变生产判断。`.build/` 与 `runtime/` 是脚本可重复生成的本目录构建产物和证据。
+本次没有修改 `test-runtime/stubs`：现有 Handler/Looper 的虚拟时钟、pending/延迟计数，以及 BluetoothAdapter 的查询计数和闸门已能验证最终生产结构。`.build/` 与 `runtime/` 是脚本可重复生成的本目录构建产物和证据。
 
-主代理补充C3：通过原ControllerDaemon私有同步log入口写入，轮转和所有controller.log写入共享同一monitor；新增锁竞争/轮转回归。注册调用返回只写REGISTRATION_CALL_RETURNED，首次实际回调才写SUBSCRIBED；新增负控制避免误报订阅。此版本仍被ROM root广播入口阻塞，按Fable005随后删除广播结构；本报告记本逻辑单元验证，不表示可部署。
+本报告只证明宿主虚拟时钟和真实生产 HandlerThread 上的结构/状态契约；不替代 ROM 的 Binder 延迟、蓝牙栈行为或实机配对验收。

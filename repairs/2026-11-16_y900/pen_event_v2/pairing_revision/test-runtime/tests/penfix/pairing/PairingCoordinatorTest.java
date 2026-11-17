@@ -3,18 +3,18 @@ package penfix.pairing;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.content.Context;
-import android.content.Intent;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.SystemClock;
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -23,10 +23,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.LockSupport;
 
-/** Host-side contracts for the actual penfix.pairing.PairingCoordinator source. */
+/** Host-side contracts for the actual no-broadcast penfix.pairing.PairingCoordinator. */
 public final class PairingCoordinatorTest {
     private static final String KNOWN_PEN = "DC:EB:4D:06:AC:79";
-    private static final String PEN_NAME = "Lenovo Tab Pen Pro 2";
     private static final String OTHER_PEN = "11:22:33:44:55:66";
     private static final long BASE_TIME = 1_000_000L;
     private static final Path RUNTIME_ROOT = Paths.get("runtime").toAbsolutePath().normalize();
@@ -35,25 +34,22 @@ public final class PairingCoordinatorTest {
 
     public static void main(String[] args) throws Exception {
         List<Case> cases = Arrays.asList(
-                new Case("registration-and-running-looper", PairingCoordinatorTest::registrationAndRunningLooper),
-                new Case("stable-dock-is-query-and-task-free", PairingCoordinatorTest::stableDockIsQueryAndTaskFree),
+                new Case("no-broadcast-ready-and-real-thread", PairingCoordinatorTest::noBroadcastReadyAndRealThread),
+                new Case("stable-dock-is-query-task-and-log-free", PairingCoordinatorTest::stableDockIsQueryTaskAndLogFree),
                 new Case("rapid-undock-dock-keeps-both-edges", PairingCoordinatorTest::rapidUndockDockKeepsBothEdges),
                 new Case("bonded-never-runs-pairing-command", PairingCoordinatorTest::bondedNeverRunsPairingCommand),
-                new Case("bluetooth-off-on-preserves-docked-request", PairingCoordinatorTest::bluetoothOffOnPreservesDockedRequest),
-                new Case("stop-unregisters-and-removes-timers", PairingCoordinatorTest::stopUnregistersAndRemovesTimers),
-                new Case("bond-snapshot-bonding-none-stops-resend", PairingCoordinatorTest::bondSnapshotBondingNoneStopsResend),
-                new Case("bonding-deadline-then-bonded-is-success", PairingCoordinatorTest::bondingDeadlineThenBondedIsSuccess),
-                new Case("bonding-deadline-then-none-remains-failure", PairingCoordinatorTest::bondingDeadlineThenNoneRemainsFailure),
-                new Case("bonding-deadline-query-loss-then-bonded-is-success", PairingCoordinatorTest::bondingDeadlineQueryLossThenBondedIsSuccess),
+                new Case("bluetooth-off-consumes-attachment-qualification", PairingCoordinatorTest::bluetoothOffConsumesAttachmentQualification),
+                new Case("stop-clears-single-timer-and-thread", PairingCoordinatorTest::stopClearsSingleTimerAndThread),
+                new Case("physical-revision-revokes-stale-dispatch", PairingCoordinatorTest::physicalRevisionRevokesStaleDispatch),
                 new Case("dispatch-revocation-lists-live-conditions", PairingCoordinatorTest::dispatchRevocationListsLiveConditions),
+                new Case("result-checkpoints-are-exactly-bounded", PairingCoordinatorTest::resultCheckpointsAreExactlyBounded),
+                new Case("unknown-bond-at-deadline-does-not-spin", PairingCoordinatorTest::unknownBondAtDeadlineDoesNotSpin),
+                new Case("rapid-bonding-none-unobserved-is-no-progress", PairingCoordinatorTest::rapidBondingNoneUnobservedIsNoProgress),
+                new Case("late-bonded-after-deadline-succeeds", PairingCoordinatorTest::lateBondedAfterDeadlineSucceeds),
+                new Case("late-none-after-deadline-is-explicit-failure", PairingCoordinatorTest::lateNoneAfterDeadlineIsExplicitFailure),
+                new Case("late-query-loss-does-not-spin-then-bonded-succeeds", PairingCoordinatorTest::lateQueryLossDoesNotSpinThenBondedSucceeds),
                 new Case("controller-log-rotation-shares-owner-monitor", PairingCoordinatorTest::controllerLogRotationSharesOwnerMonitor),
-                new Case("subscription-requires-real-callback", PairingCoordinatorTest::subscriptionRequiresRealCallback),
-                new Case("diagnostic-no-bond-progress", PairingCoordinatorTest::diagnosticNoBondProgress),
-                new Case("unknown-bond-at-deadline-clears-timers", PairingCoordinatorTest::unknownBondAtDeadlineClearsTimers),
-                new Case("diagnostic-peer-event-failure", PairingCoordinatorTest::diagnosticPeerEventFailure),
-                new Case("diagnostic-prompt-failure", PairingCoordinatorTest::diagnosticPromptFailure),
-                new Case("diagnostic-auth-rejected", PairingCoordinatorTest::diagnosticAuthRejected),
-                new Case("identity-mismatch-is-diagnostic-only", PairingCoordinatorTest::identityMismatchIsDiagnosticOnly));
+                new Case("identity-mismatch-keeps-fixed-target", PairingCoordinatorTest::identityMismatchKeepsFixedTarget));
 
         int passed = 0;
         int failed = 0;
@@ -80,20 +76,27 @@ public final class PairingCoordinatorTest {
         if (failed != 0) System.exit(1);
     }
 
-    private static void registrationAndRunningLooper(Checks checks) throws Exception {
-        try (Fixture fixture = new Fixture("registration")) {
-            Context.Registration registration = fixture.registration();
-            List<String> actions = registration.filter.actionsForTest();
-            checks.equal(4, actions.size(), "exact subscription count");
-            checks.isTrue(actions.contains(BluetoothAdapter.ACTION_STATE_CHANGED), "adapter state subscribed");
-            checks.isTrue(actions.contains(BluetoothDevice.ACTION_BOND_STATE_CHANGED), "bond state subscribed");
-            checks.isTrue(actions.contains(BluetoothDevice.ACTION_PAIRING_REQUEST), "pairing request subscribed");
-            checks.isTrue(actions.contains(BluetoothDevice.ACTION_ACL_CONNECTED), "ACL connected subscribed");
-            checks.equal(Context.RECEIVER_EXPORTED, registration.flags, "exported receiver flag");
-            checks.equal(1, fixture.context.registerCallCountForTest(), "registered once");
+    private static void noBroadcastReadyAndRealThread(Checks checks) throws Exception {
+        try (Fixture fixture = new Fixture("no-broadcast-ready")) {
+            Object coordinator = currentCoordinatorForTest();
+            Handler handler = privateField(coordinator, "handler", Handler.class);
+            HandlerThread thread = privateField(coordinator, "thread", HandlerThread.class);
+            Object checkpoint = privateField(coordinator, "checkpoint", Object.class);
 
-            Handler handler = registration.handler;
-            Looper looper = handler.getLooper();
+            checks.isTrue(checkpoint instanceof Runnable, "single checkpoint Runnable exists");
+            checks.equal(handler, fixture.handler, "fixture reads the production Handler");
+            checks.equal(thread, fixture.thread, "fixture reads the production HandlerThread");
+            checks.equal(0, fixture.context.registerCallCountForTest(), "Context registration is not called");
+            checks.isTrue(fixture.context.registrationForTest() == null, "no receiver registration exists");
+            checks.equal(0, fixture.context.unregisterCallCountForTest(), "no receiver is unregistered");
+            String ready = fixture.log.awaitEvent("COORDINATOR_READY", "BOOTSTRAP");
+            checks.isTrue(ready.contains(" bluetooth_broadcasts=unused"), "ready log states broadcasts are unused");
+            checks.isTrue(ready.contains(" result_checkpoints=4"), "ready log names four finite checkpoints");
+            checks.equal(0, fixture.log.countReason("SUBSCRIBED"), "no subscription truth claim");
+            checks.equal(0, fixture.log.countReason("DOCK_EVENT"), "no broadcast dock event path");
+            checks.equal(0, fixture.log.countReason("BOND_EVENT"), "no broadcast bond event path");
+            checks.equal(0, fixture.log.countReason("PEER_EVENT_OBSERVED"), "no peer broadcast diagnostic");
+
             CountDownLatch ran = new CountDownLatch(1);
             AtomicReference<Thread> callbackThread = new AtomicReference<>();
             AtomicReference<String> callbackName = new AtomicReference<>();
@@ -102,81 +105,64 @@ public final class PairingCoordinatorTest {
                 callbackName.set(Thread.currentThread().getName());
                 ran.countDown();
             });
-            checks.isTrue(posted, "probe accepted by looper");
-            checks.isTrue(ran.await(2, TimeUnit.SECONDS), "probe ran on the registered looper");
+            checks.isTrue(posted, "probe accepted by production handler");
+            checks.isTrue(ran.await(2, TimeUnit.SECONDS), "probe ran on the production looper");
             checks.isTrue(callbackThread.get() != Thread.currentThread(), "looper uses a worker thread");
-            checks.equal("pen-pair-events", callbackName.get(), "HandlerThread name");
-            checks.isTrue(looper.getThread().isAlive(), "looper thread remains alive");
+            checks.equal("pen-pair-events", callbackName.get(), "HandlerThread name remains stable");
+            checks.isTrue(thread.isAlive(), "HandlerThread remains alive");
         }
     }
 
-    private static void subscriptionRequiresRealCallback(Checks checks) throws Exception {
-        try (Fixture fixture = new Fixture("subscription-callback-proof")) {
-            checks.equal(0, fixture.log.countContaining("reason=SUBSCRIBED "),
-                    "a returned registration call cannot claim successful subscription");
-            fixture.sendAdapterEvent(BluetoothAdapter.STATE_ON);
-            String subscribed = fixture.log.awaitEvent("SUBSCRIBED", "BLUETOOTH_EVENT");
-            checks.isTrue(subscribed.contains("evidence=first_callback"),
-                    "subscription evidence names its actual callback");
-            fixture.log.awaitEvent("DOCK_UNKNOWN", "ADAPTER_EVENT");
-            fixture.sendAdapterEvent(BluetoothAdapter.STATE_ON);
-            settle(20);
-            checks.equal(1, fixture.log.countContaining("reason=SUBSCRIBED "),
-                    "the first real callback is recorded only once");
-        }
-    }
-
-    private static void stableDockIsQueryAndTaskFree(Checks checks) throws Exception {
+    private static void stableDockIsQueryTaskAndLogFree(Checks checks) throws Exception {
         try (Fixture fixture = new Fixture("stable-dock")) {
-            PairingCoordinator.observe("DOCKED");
-            fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
-            fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
-            fixture.log.awaitEvent("DELEGATE_DISPATCHING", "COMMAND");
+            fixture.seedKnownIdentity();
+            fixture.startRound();
 
-            Handler handler = fixture.registration().handler;
             int enabledQueries = fixture.adapter.enabledQueryCountForTest();
             int remoteQueries = fixture.adapter.remoteDeviceQueryCountForTest();
             int bondedSetQueries = fixture.adapter.bondedSetQueryCountForTest();
-            int posts = handler.totalPostCountForTest();
-            int pending = handler.pendingCountForTest();
-            int delayed = handler.delayedPostCountForTest();
+            int posts = fixture.handler.totalPostCountForTest();
+            int pending = fixture.handler.pendingCountForTest();
+            int delayed = fixture.handler.delayedPostCountForTest();
             int logLines = fixture.log.lineCount();
 
-            for (int i = 0; i < 20; i++) PairingCoordinator.observe("DOCKED");
+            for (int i = 0; i < 20; i++) {
+                PairingCoordinator.observe("DOCKED");
+                PairingCoordinator.identity(KNOWN_PEN);
+            }
+            settle(20);
 
             checks.equal(enabledQueries, fixture.adapter.enabledQueryCountForTest(), "stable dock adds no adapter query");
             checks.equal(remoteQueries, fixture.adapter.remoteDeviceQueryCountForTest(), "stable dock adds no device query");
             checks.equal(bondedSetQueries, fixture.adapter.bondedSetQueryCountForTest(), "stable dock adds no bonded-set query");
-            checks.equal(posts, handler.totalPostCountForTest(), "stable dock adds no handler task");
-            checks.equal(pending, handler.pendingCountForTest(), "stable dock adds no pending task");
-            checks.equal(delayed, handler.delayedPostCountForTest(), "stable dock adds no timer");
-            checks.equal(logLines, fixture.log.lineCount(), "stable dock adds no log line");
+            checks.equal(posts, fixture.handler.totalPostCountForTest(), "stable dock/coil adds no handler task");
+            checks.equal(pending, fixture.handler.pendingCountForTest(), "stable dock/coil keeps the existing timer count");
+            checks.equal(delayed, fixture.handler.delayedPostCountForTest(), "stable dock/coil adds no timer");
+            checks.equal(logLines, fixture.log.lineCount(), "stable dock/coil adds no log line");
         }
     }
 
     private static void rapidUndockDockKeepsBothEdges(Checks checks) throws Exception {
         try (Fixture fixture = new Fixture("rapid-edges")) {
-            Handler handler = fixture.registration().handler;
+            Handler handler = fixture.handler;
             Looper looper = handler.getLooper();
             looper.pauseForTest();
             try {
                 PairingCoordinator.observe("UNDOCKED");
                 PairingCoordinator.observe("DOCKED");
-                checks.equal(2, handler.pendingCountForTest(), "both physical edges queued before execution");
+                checks.equal(2, handler.pendingCountForTest(), "both physical edges queue before execution");
             } finally {
                 looper.resumeForTest();
             }
 
             fixture.log.awaitSourceCount("PHYSICAL_EDGE", 2);
             List<String> physical = fixture.log.sourceLines("PHYSICAL_EDGE");
-            checks.equal(2, physical.size(), "both event snapshots retained");
-            checks.equal("UNDOCKED", logField(physical.get(0), "reason"), "first queued edge is undock");
-            checks.equal("REQUEST_KNOWN", logField(physical.get(1), "reason"), "second queued edge is dock");
-            checks.isTrue(physical.get(0).contains(" query_ms="), "event log includes query_ms");
-            checks.isTrue(physical.get(1).contains(" query_ms="), "dock event log includes query_ms");
-            fixture.log.awaitEvent("DELEGATE_DISPATCHING", "COMMAND");
+            checks.equal(2, physical.size(), "both physical snapshots retained");
+            checks.equal("UNDOCKED", logField(physical.get(0), "reason"), "first edge is undock");
+            checks.equal("REQUEST_KNOWN", logField(physical.get(1), "reason"), "second edge starts the new round");
             fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
-            checks.equal(1, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "), "one command after two snapshots");
+            checks.equal(1, fixture.log.countReason("DELEGATE_DISPATCHING"), "one command after two snapshots");
+            checks.equal(0, fixture.log.countReason("DISPATCH_REVOKED"), "current revision is not mistaken for stale work");
         }
     }
 
@@ -185,210 +171,118 @@ public final class PairingCoordinatorTest {
             fixture.device.setBondStateForTest(BluetoothDevice.BOND_BONDED);
             PairingCoordinator.observe("DOCKED");
             fixture.log.awaitEvent("ALREADY_BONDED", "PHYSICAL_EDGE");
+            int queries = fixture.adapter.remoteDeviceQueryCountForTest();
 
-            fixture.sendAdapterEvent(BluetoothAdapter.STATE_ON);
-            fixture.log.awaitEventCount("ALREADY_BONDED", "ADAPTER_EVENT", 1);
-
-            fixture.sendBondEvent(BluetoothDevice.BOND_BONDED);
-            fixture.log.awaitEventCount("ALREADY_BONDED", "BOND_EVENT", 1);
+            fixture.seedKnownIdentity();
+            PairingCoordinator.observe("DOCKED");
+            settle(20);
+            checks.equal(queries, fixture.adapter.remoteDeviceQueryCountForTest(), "stable bonded dock is deduplicated");
 
             PairingCoordinator.observe("UNDOCKED");
+            fixture.log.awaitEvent("UNDOCKED", "PHYSICAL_EDGE");
             PairingCoordinator.observe("DOCKED");
             fixture.log.awaitEventCount("ALREADY_BONDED", "PHYSICAL_EDGE", 2);
 
-            settle(30);
-            checks.equal(0, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "), "no pairing dispatch");
-            checks.equal(0, fixture.log.countContaining("reason=DELEGATE_COMMAND_FAILED "), "no command failure path");
-            checks.equal(0, fixture.log.countContaining("reason=REQUEST_KNOWN "), "bonded never requests");
-            checks.equal(0, fixture.registration().handler.pendingCountForTest(), "bonded leaves no timers");
-            checks.isTrue(fixture.adapter.remoteDeviceQueryCountForTest() > 0, "bond state was queried");
+            settle(20);
+            checks.equal(0, fixture.log.countReason("DELEGATE_DISPATCHING"), "bonded never dispatches");
+            checks.equal(0, fixture.log.countReason("DELEGATE_COMMAND_FAILED"), "bonded never enters command path");
+            checks.equal(0, fixture.log.countReason("REQUEST_KNOWN"), "bonded never requests pairing");
+            checks.equal(0, fixture.handler.pendingCountForTest(), "bonded leaves no timer");
         }
     }
 
-    private static void bluetoothOffOnPreservesDockedRequest(Checks checks) throws Exception {
+    private static void bluetoothOffConsumesAttachmentQualification(Checks checks) throws Exception {
         try (Fixture fixture = new Fixture("bt-off-on")) {
             fixture.adapter.setEnabledForTest(false);
             PairingCoordinator.observe("DOCKED");
-            fixture.log.awaitEvent("BLUETOOTH_OFF", "PHYSICAL_EDGE");
-            checks.equal(0, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "), "no dispatch while off");
+            String off = fixture.log.awaitEvent("BLUETOOTH_OFF", "PHYSICAL_EDGE");
+            checks.isTrue(off.contains(" adapter_enabled=false"), "off snapshot records adapter state");
+            checks.isTrue(off.contains(" bond_state=UNKNOWN(-1)"), "off snapshot does not invent a bond state");
+            checks.isTrue(off.contains(" awaiting_bond_result=false"), "off round has no late-result qualification");
+            checks.equal(0, fixture.log.countReason("DELEGATE_DISPATCHING"), "off round does not dispatch");
 
             fixture.adapter.setEnabledForTest(true);
-            fixture.sendAdapterEvent(BluetoothAdapter.STATE_OFF);
-            fixture.log.awaitEventCount("BLUETOOTH_OFF", "ADAPTER_EVENT", 1);
-            checks.equal(0, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "),
-                    "OFF snapshot wins over a later true binder value");
+            int enabledQueries = fixture.adapter.enabledQueryCountForTest();
+            int remoteQueries = fixture.adapter.remoteDeviceQueryCountForTest();
+            int posts = fixture.handler.totalPostCountForTest();
+            PairingCoordinator.identity(KNOWN_PEN);
+            PairingCoordinator.observe("DOCKED");
+            settle(20);
+            checks.equal(enabledQueries, fixture.adapter.enabledQueryCountForTest(), "ON plus identity does not query the consumed round");
+            checks.equal(remoteQueries, fixture.adapter.remoteDeviceQueryCountForTest(), "ON plus identity does not query bond state");
+            checks.equal(posts, fixture.handler.totalPostCountForTest(), "stable DOCK and first coil identity add no task");
+            checks.equal(0, fixture.log.countReason("DELEGATE_DISPATCHING"), "ON or identity cannot reopen the off round");
 
-            fixture.sendAdapterEvent(BluetoothAdapter.STATE_ON);
-            fixture.log.awaitEvent("REQUEST_KNOWN", "ADAPTER_EVENT");
-            String dispatching = fixture.log.awaitEvent("DELEGATE_DISPATCHING", "COMMAND");
-            fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
-            checks.isTrue(dispatching.contains(" dock_to_dispatch_ms=0"), "dispatch timing recorded");
-            checks.equal(1, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "), "one real dispatch attempt");
-            checks.isTrue(fixture.log.contains("reason=DELEGATE_COMMAND_FAILED source=COMMAND error=IOException"),
-                    "absent host /system/bin/am failed before request execution");
-            checks.isTrue(!Files.exists(Paths.get("/system/bin/am")), "host Android am path is absent");
-        }
-    }
-
-    private static void stopUnregistersAndRemovesTimers(Checks checks) throws Exception {
-        Fixture fixture = new Fixture("stop-cleanup");
-        Context.Registration registration = fixture.registration();
-        Handler handler = registration.handler;
-        HandlerThread thread = (HandlerThread) handler.getLooper().getThread();
-        try {
+            PairingCoordinator.observe("UNDOCKED");
             PairingCoordinator.observe("DOCKED");
             fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
             fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
-            checks.isTrue(handler.pendingCountForTest() >= 1, "round deadline timer is pending");
-            checks.isTrue(handler.delayedPostCountForTest() >= 1, "delayed timer was posted");
+            checks.equal(1, fixture.log.countReason("DELEGATE_DISPATCHING"), "fresh UND->DOCK starts one new round");
+        }
+    }
+
+    private static void stopClearsSingleTimerAndThread(Checks checks) throws Exception {
+        Fixture fixture = new Fixture("stop-cleanup");
+        Handler handler = fixture.handler;
+        HandlerThread thread = fixture.thread;
+        try {
+            fixture.startRound();
+            checks.isTrue(handler.pendingCountForTest() == 1, "one checkpoint/deadline timer is pending");
 
             PairingCoordinator.stop();
-            checks.isTrue(fixture.context.registrationForTest() == null, "receiver registration removed");
-            checks.equal(1, fixture.context.unregisterCallCountForTest(), "receiver unregistered once");
-            checks.equal(0, handler.pendingCountForTest(), "all coordinator timers removed");
+            checks.isTrue(currentCoordinatorForTest() == null, "instance is cleared");
+            checks.equal(0, handler.pendingCountForTest(), "all coordinator timers/tasks removed");
             checks.isTrue(thread.awaitTerminationForTest(2000), "looper thread exited");
-            checks.isTrue(fixture.log.contains("reason=CLOSED source=CONTROLLER_EXIT"), "close is logged");
+            checks.isTrue(fixture.log.contains("reason=CLOSED source=SHUTDOWN"), "close is logged from shutdown path");
+            checks.equal(0, fixture.context.registerCallCountForTest(), "stop has no receiver registration path");
+            checks.equal(0, fixture.context.unregisterCallCountForTest(), "stop has no receiver unregister path");
 
             int postsAfterStop = handler.totalPostCountForTest();
             int linesAfterStop = fixture.log.lineCount();
             PairingCoordinator.observe("UNDOCKED");
+            PairingCoordinator.identity(KNOWN_PEN);
             SystemClock.advanceForTest(100_000);
             settle(30);
             checks.equal(postsAfterStop, handler.totalPostCountForTest(), "stopped coordinator accepts no tasks");
-            checks.equal(linesAfterStop, fixture.log.lineCount(), "stopped coordinator emits no timer callback");
+            checks.equal(linesAfterStop, fixture.log.lineCount(), "stopped coordinator emits no callback log");
         } finally {
             fixture.close();
         }
     }
 
-    private static void bondSnapshotBondingNoneStopsResend(Checks checks) throws Exception {
-        try (Fixture fixture = new Fixture("bond-snapshot")) {
-            PairingCoordinator.observe("DOCKED");
-            fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
-            fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
-            int dispatches = fixture.log.countContaining("reason=DELEGATE_DISPATCHING ");
-            int remoteQueries = fixture.adapter.remoteDeviceQueryCountForTest();
-            int bondQueries = fixture.device.bondStateQueryCountForTest();
+    private static void physicalRevisionRevokesStaleDispatch(Checks checks) throws Exception {
+        CountDownLatch releaseDispatch = new CountDownLatch(1);
+        try (Fixture fixture = new Fixture("physical-revision-revoke")) {
+            boolean paused = false;
+            try {
+                CountDownLatch dispatchEntered = new CountDownLatch(1);
+                fixture.adapter.gateEnabledQueryForTest(2, dispatchEntered, releaseDispatch);
+                PairingCoordinator.observe("DOCKED");
+                fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
+                checks.isTrue(dispatchEntered.await(2, TimeUnit.SECONDS), "dispatch preflight reached the gate");
+                awaitPending(fixture.handler, 1);
 
-            fixture.device.setBondStateForTest(BluetoothDevice.BOND_NONE);
-            fixture.sendBondEvent(BluetoothDevice.BOND_BONDING);
-            fixture.log.awaitEvent("BONDING_NO_RETRY", "BOND_EVENT");
-            checks.equal(BluetoothDevice.BOND_NONE, fixture.device.peekBondStateForTest(), "query remains NONE");
-            checks.equal(remoteQueries, fixture.adapter.remoteDeviceQueryCountForTest(), "BONDING event uses snapshot");
-            checks.equal(bondQueries, fixture.device.bondStateQueryCountForTest(), "BONDING avoids later binder read");
-            checks.equal(1, fixture.registration().handler.pendingCountForTest(),
-                    "BONDING keeps only the one-shot round deadline");
-            checks.equal(dispatches, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "),
-                    "BONDING itself sends nothing");
+                fixture.handler.getLooper().pauseForTest();
+                paused = true;
+                // The final physical value is DOCKED again. Only the immediate revision token can
+                // distinguish this stale worker from the newly queued physical snapshot.
+                PairingCoordinator.observe("UNDOCKED");
+                PairingCoordinator.observe("DOCKED");
+                releaseDispatch.countDown();
 
-            fixture.sendBondEvent(BluetoothDevice.BOND_NONE);
-            String failure = fixture.log.awaitEvent("PAIRING_FAILED_NO_PEER_EVENT", "BOND_EVENT");
-            checks.isTrue(failure.contains(" unbond_reason=-1"), "missing reason logs -1");
-            checks.equal(BluetoothDevice.BOND_NONE, fixture.device.peekBondStateForTest(), "NONE query also remains NONE");
-            checks.equal(remoteQueries, fixture.adapter.remoteDeviceQueryCountForTest(), "NONE event uses snapshot");
-            checks.equal(bondQueries, fixture.device.bondStateQueryCountForTest(), "NONE avoids later binder read");
-            checks.equal(dispatches, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "), "no resend after pair failure");
-            checks.equal(0, fixture.registration().handler.pendingCountForTest(), "failure leaves no retry timer");
+                String revoked = fixture.log.awaitEvent("DISPATCH_REVOKED", "COMMAND");
+                checks.isTrue(revoked.contains("conditions=physical_revision_changed"),
+                        "stale dispatch names the changed physical revision");
+                checks.isTrue(!revoked.contains("dock=UNDOCKED"), "final sampled dock is not misreported");
+                checks.equal(0, fixture.log.countReason("DELEGATE_DISPATCHING"),
+                        "stale physical snapshot never executes the command");
 
-            SystemClock.advanceForTest(60_000);
-            settle(30);
-            checks.equal(dispatches, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "), "clock advance causes no resend");
-            checks.equal(0, fixture.log.countContaining(" source=RETRY_DEADLINE "), "no retry callback");
-            checks.equal(0, fixture.log.countContaining(" source=ROUND_DEADLINE "), "no round-deadline callback");
-        }
-    }
-
-    private static void bondingDeadlineThenBondedIsSuccess(Checks checks) throws Exception {
-        try (Fixture fixture = new Fixture("bonding-deadline-bonded")) {
-            PairingCoordinator.observe("DOCKED");
-            fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
-            fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
-            int dispatches = fixture.log.countContaining("reason=DELEGATE_DISPATCHING ");
-
-            fixture.device.setBondStateForTest(BluetoothDevice.BOND_BONDING);
-            fixture.sendBondEvent(BluetoothDevice.BOND_BONDING);
-            fixture.log.awaitEvent("BONDING_NO_RETRY", "BOND_EVENT");
-            SystemClock.advanceForTest(PairingPolicy.ROUND_TIMEOUT_MS);
-
-            String expired = fixture.log.awaitEvent("ROUND_DEADLINE_WHILE_BONDING", "ROUND_DEADLINE");
-            checks.isTrue(expired.contains(" query_ms="), "bonding deadline remains a concrete observation");
-            checks.equal(0, fixture.registration().handler.pendingCountForTest(),
-                    "expired BONDING clears the one-shot deadline");
-
-            fixture.device.setBondStateForTest(BluetoothDevice.BOND_BONDED);
-            fixture.sendBondEvent(BluetoothDevice.BOND_BONDED);
-            fixture.log.awaitEvent("PAIRING_SUCCEEDED", "BOND_EVENT");
-            checks.equal(0, fixture.log.countContaining("reason=ALREADY_BONDED "),
-                    "late BONDED is credited to this attachment");
-            checks.equal(dispatches, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "),
-                    "expired BONDING does not resend");
-            checks.equal(0, fixture.registration().handler.pendingCountForTest(),
-                    "successful late BONDED leaves no timer");
-        }
-    }
-
-    private static void bondingDeadlineThenNoneRemainsFailure(Checks checks) throws Exception {
-        try (Fixture fixture = new Fixture("bonding-deadline-none")) {
-            PairingCoordinator.observe("DOCKED");
-            fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
-            fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
-            int dispatches = fixture.log.countContaining("reason=DELEGATE_DISPATCHING ");
-
-            fixture.device.setBondStateForTest(BluetoothDevice.BOND_BONDING);
-            fixture.sendBondEvent(BluetoothDevice.BOND_BONDING);
-            fixture.log.awaitEvent("BONDING_NO_RETRY", "BOND_EVENT");
-            SystemClock.advanceForTest(PairingPolicy.ROUND_TIMEOUT_MS);
-            fixture.log.awaitEvent("ROUND_DEADLINE_WHILE_BONDING", "ROUND_DEADLINE");
-            int deadlineCallbacks = fixture.log.countContaining(" source=ROUND_DEADLINE ");
-
-            fixture.device.setBondStateForTest(BluetoothDevice.BOND_NONE);
-            fixture.sendBondEvent(BluetoothDevice.BOND_NONE);
-            String failure = fixture.log.awaitEvent("PAIRING_FAILED_NO_PEER_EVENT", "BOND_EVENT");
-            checks.isTrue(failure.contains(" unbond_reason=-1"), "NONE failure keeps existing diagnostics");
-            checks.equal(0, fixture.registration().handler.pendingCountForTest(),
-                    "late NONE leaves no retry timer");
-            checks.equal(dispatches, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "),
-                    "late NONE does not resend");
-            SystemClock.advanceForTest(60_000);
-            settle(30);
-            checks.equal(deadlineCallbacks, fixture.log.countContaining(" source=ROUND_DEADLINE "),
-                    "expired round produces no second deadline callback");
-        }
-    }
-
-    private static void bondingDeadlineQueryLossThenBondedIsSuccess(Checks checks) throws Exception {
-        try (Fixture fixture = new Fixture("bonding-deadline-query-loss")) {
-            PairingCoordinator.observe("DOCKED");
-            fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
-            fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
-            int dispatches = fixture.log.countContaining("reason=DELEGATE_DISPATCHING ");
-
-            fixture.device.setBondStateForTest(BluetoothDevice.BOND_BONDING);
-            fixture.sendBondEvent(BluetoothDevice.BOND_BONDING);
-            fixture.log.awaitEvent("BONDING_NO_RETRY", "BOND_EVENT");
-            fixture.device.setBondStateForTest(-1);
-            SystemClock.advanceForTest(PairingPolicy.ROUND_TIMEOUT_MS);
-
-            fixture.log.awaitEvent("ROUND_DEADLINE_WHILE_BONDING", "ROUND_DEADLINE");
-            checks.equal(0, fixture.registration().handler.pendingCountForTest(),
-                    "unknown bond during expired BONDING leaves no callback loop");
-            int queries = fixture.device.bondStateQueryCountForTest();
-            SystemClock.advanceForTest(5_000);
-            settle(30);
-            checks.equal(queries, fixture.device.bondStateQueryCountForTest(),
-                    "query loss after the deadline does not trigger more binder reads");
-            checks.equal(1, fixture.log.countContaining(" source=ROUND_DEADLINE "),
-                    "BONDING deadline callback executes exactly once");
-            checks.equal(0, fixture.log.countContaining("reason=ALREADY_BONDED "),
-                    "success is not preclassified while only binder is lost");
-
-            fixture.device.setBondStateForTest(BluetoothDevice.BOND_BONDED);
-            fixture.sendBondEvent(BluetoothDevice.BOND_BONDED);
-            fixture.log.awaitEvent("PAIRING_SUCCEEDED", "BOND_EVENT");
-            checks.equal(0, fixture.log.countContaining("reason=ALREADY_BONDED "),
-                    "event BONDED after query loss is this round's success");
-            checks.equal(dispatches, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "),
-                    "query loss then BONDED sends nothing");
+                PairingCoordinator.stop();
+                checks.equal(0, fixture.handler.pendingCountForTest(), "stop removes queued physical snapshots");
+            } finally {
+                releaseDispatch.countDown();
+                if (paused) fixture.handler.getLooper().resumeForTest();
+            }
         }
     }
 
@@ -408,15 +302,196 @@ public final class PairingCoordinatorTest {
                 releaseDispatch.countDown();
 
                 String revoked = fixture.log.awaitEvent("DISPATCH_REVOKED", "COMMAND");
-                checks.isTrue(revoked.contains(" conditions="), "revocation names its conditions");
+                checks.isTrue(revoked.contains(" conditions="), "revocation names conditions");
                 checks.isTrue(revoked.contains("dock=UNDOCKED"), "physical revocation is explicit");
+                checks.isTrue(revoked.contains("physical_revision_changed"), "revision revocation is explicit");
                 checks.isTrue(revoked.contains("policy=generation_mismatch"), "policy revocation is explicit");
                 checks.isTrue(revoked.contains("bond_state=UNKNOWN(-1)"), "unknown bond query is explicit");
-                checks.equal(0, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "),
-                        "revoked dispatch remains unsent");
+                checks.equal(0, fixture.log.countReason("DELEGATE_DISPATCHING"), "revoked dispatch remains unsent");
             } finally {
                 releaseDispatch.countDown();
             }
+        }
+    }
+
+    private static void resultCheckpointsAreExactlyBounded(Checks checks) throws Exception {
+        try (Fixture fixture = new Fixture("checkpoint-bounds")) {
+            checks.equal("[2000, 8000, 16000, 32000]",
+                    Arrays.toString(checkpointOffsetsForTest()), "checkpoint offsets are the fixed contract");
+            fixture.seedKnownIdentity();
+            fixture.startRound();
+            int enabledBase = fixture.adapter.enabledQueryCountForTest();
+            int bondBase = fixture.device.bondStateQueryCountForTest();
+            int postsBase = fixture.handler.totalPostCountForTest();
+
+            SystemClock.advanceForTest(1_999);
+            settle(20);
+            checks.equal(enabledBase, fixture.adapter.enabledQueryCountForTest(), "no query before 2 seconds");
+            checks.equal(bondBase, fixture.device.bondStateQueryCountForTest(), "no bond query before 2 seconds");
+
+            SystemClock.advanceForTest(1);
+            String first = fixture.log.awaitEvent("WAITING", "ROUND_CHECKPOINT");
+            checks.isTrue(first.contains(" awaiting_bond_result=false"), "plain no-progress checkpoint is bounded");
+            checks.equal(enabledBase + 1, fixture.adapter.enabledQueryCountForTest(), "2-second checkpoint queries adapter once");
+            checks.equal(bondBase + 1, fixture.device.bondStateQueryCountForTest(), "2-second checkpoint queries bond once");
+
+            int identityPosts = fixture.handler.totalPostCountForTest();
+            int identityBondQueries = fixture.device.bondStateQueryCountForTest();
+            PairingCoordinator.identity(KNOWN_PEN);
+            settle(20);
+            checks.equal(identityPosts, fixture.handler.totalPostCountForTest(), "same active coil identity adds no task");
+            checks.equal(identityBondQueries, fixture.device.bondStateQueryCountForTest(), "same active coil identity adds no query");
+
+            SystemClock.advanceForTest(6_000);
+            fixture.log.awaitEventCount("WAITING", "ROUND_CHECKPOINT", 2);
+            checks.equal(bondBase + 2, fixture.device.bondStateQueryCountForTest(), "8-second checkpoint queries once");
+
+            SystemClock.advanceForTest(8_000);
+            fixture.log.awaitEventCount("WAITING", "ROUND_CHECKPOINT", 3);
+            checks.equal(bondBase + 3, fixture.device.bondStateQueryCountForTest(), "16-second checkpoint queries once");
+
+            SystemClock.advanceForTest(16_000);
+            fixture.log.awaitEventCount("WAITING", "ROUND_CHECKPOINT", 4);
+            checks.equal(bondBase + 4, fixture.device.bondStateQueryCountForTest(), "32-second checkpoint queries once");
+
+            SystemClock.advanceForTest(13_000);
+            String deadline = fixture.log.awaitEvent("QUERY_NO_BOND_PROGRESS_OBSERVED", "ROUND_DEADLINE");
+            checks.isTrue(deadline.contains(" bond_state=NONE"), "deadline reports the queried NONE fact");
+            checks.equal(bondBase + 5, fixture.device.bondStateQueryCountForTest(), "deadline queries exactly once");
+            checks.equal(0, fixture.handler.pendingCountForTest(), "expired round leaves no pending task");
+            checks.equal(5, fixture.handler.delayedPostCountForTest(), "initial timer plus four later timer posts");
+            checks.isTrue(fixture.handler.totalPostCountForTest() >= postsBase + 4,
+                    "the four checkpoint callbacks consumed the timer schedule");
+            checks.equal(1, fixture.log.countReason("DELEGATE_DISPATCHING"), "known address dispatches once");
+
+            int finalBondQueries = fixture.device.bondStateQueryCountForTest();
+            int finalLogLines = fixture.log.lineCount();
+            SystemClock.advanceForTest(30_000);
+            for (int i = 0; i < 20; i++) PairingCoordinator.observe("DOCKED");
+            settle(30);
+            checks.equal(finalBondQueries, fixture.device.bondStateQueryCountForTest(), "no query after 45 seconds");
+            checks.equal(finalLogLines, fixture.log.lineCount(), "stable readings after deadline add no log");
+            checks.equal(0, fixture.handler.pendingCountForTest(), "no timer remains after 45 seconds");
+        }
+    }
+
+    private static void unknownBondAtDeadlineDoesNotSpin(Checks checks) throws Exception {
+        try (Fixture fixture = new Fixture("unknown-bond-deadline")) {
+            fixture.startRound();
+            fixture.device.setBondStateForTest(-1);
+            int dispatches = fixture.log.countReason("DELEGATE_DISPATCHING");
+            SystemClock.advanceForTest(PairingPolicy.ROUND_TIMEOUT_MS);
+            String line = fixture.log.awaitEvent("QUERY_NO_BOND_PROGRESS_OBSERVED", "ROUND_DEADLINE");
+            checks.isTrue(line.contains(" bond_state=UNKNOWN(-1)"), "deadline records the failed query as unknown");
+            checks.isTrue(line.contains(" awaiting_bond_result=false"), "failed query without observed BONDING is not late-result qualified");
+            checks.equal(0, fixture.handler.pendingCountForTest(), "expired unknown bond leaves no timer");
+
+            int queries = fixture.device.bondStateQueryCountForTest();
+            SystemClock.advanceForTest(5_000);
+            settle(30);
+            checks.equal(queries, fixture.device.bondStateQueryCountForTest(), "deadline query failure does not spin");
+            checks.equal(dispatches, fixture.log.countReason("DELEGATE_DISPATCHING"), "deadline query failure does not resend");
+        }
+    }
+
+    private static void rapidBondingNoneUnobservedIsNoProgress(Checks checks) throws Exception {
+        try (Fixture fixture = new Fixture("rapid-bonding-none")) {
+            fixture.startRound();
+            fixture.device.setBondStateForTest(BluetoothDevice.BOND_BONDING);
+            fixture.device.setBondStateForTest(BluetoothDevice.BOND_NONE);
+
+            SystemClock.advanceForTest(2_000);
+            String checkpoint = fixture.log.awaitEvent("WAITING", "ROUND_CHECKPOINT");
+            checks.isTrue(checkpoint.contains(" bond_state=NONE"), "query checkpoint sees only terminal NONE");
+            checks.isTrue(checkpoint.contains(" awaiting_bond_result=false"), "unseen BONDING is not fabricated");
+            checks.equal(0, fixture.log.countReason("BONDING_NO_RETRY"), "rapid BONDING was not sampled");
+
+            SystemClock.advanceForTest(PairingPolicy.ROUND_TIMEOUT_MS - 2_000);
+            String deadline = fixture.log.awaitEvent("QUERY_NO_BOND_PROGRESS_OBSERVED", "ROUND_DEADLINE");
+            checks.isTrue(deadline.contains(" bond_state=NONE"), "deadline records the observable NONE fact");
+            checks.equal(0, fixture.log.countReason("QUERY_BONDING_RETURNED_NONE"),
+                    "unobserved BONDING is not claimed as an observed return to NONE");
+            checks.equal(0, fixture.log.countReason("BONDING_NO_RETRY"), "no unseen BONDING event log appears");
+            checks.equal(1, fixture.log.countReason("DELEGATE_DISPATCHING"), "unobserved transition does not resend");
+            checks.equal(0, fixture.handler.pendingCountForTest(), "unobserved transition leaves no timer");
+        }
+    }
+
+    private static void lateBondedAfterDeadlineSucceeds(Checks checks) throws Exception {
+        try (Fixture fixture = new Fixture("bonding-deadline-bonded")) {
+            fixture.seedKnownIdentity();
+            fixture.startRound();
+            int dispatches = fixture.log.countReason("DELEGATE_DISPATCHING");
+            observeBondingAtFirstCheckpoint(fixture, checks);
+            advanceFromFirstCheckpointToDeadline(fixture);
+
+            String expired = fixture.log.awaitEvent("ROUND_DEADLINE_WHILE_BONDING", "ROUND_DEADLINE");
+            checks.isTrue(expired.contains(" bond_state=BONDING"), "deadline records observed BONDING");
+            checks.isTrue(expired.contains(" awaiting_bond_result=true"), "deadline retains late-result qualification");
+            checks.equal(0, fixture.handler.pendingCountForTest(), "deadline clears all timers");
+
+            fixture.device.setBondStateForTest(BluetoothDevice.BOND_BONDED);
+            int queries = fixture.device.bondStateQueryCountForTest();
+            PairingCoordinator.identity(KNOWN_PEN);
+            String success = fixture.log.awaitEvent("PAIRING_SUCCEEDED", "COIL_IDENTITY_EVENT");
+            checks.isTrue(success.contains(" bond_state=BONDED"), "same-MAC coil callback queries BONDED");
+            checks.equal(queries + 1, fixture.device.bondStateQueryCountForTest(), "late callback performs one query");
+            checks.equal(0, fixture.log.countReason("ALREADY_BONDED"), "late BONDED belongs to this attachment");
+            checks.equal(dispatches, fixture.log.countReason("DELEGATE_DISPATCHING"), "late BONDED does not resend");
+            checks.equal(0, fixture.handler.pendingCountForTest(), "late success leaves no timer");
+        }
+    }
+
+    private static void lateNoneAfterDeadlineIsExplicitFailure(Checks checks) throws Exception {
+        try (Fixture fixture = new Fixture("bonding-deadline-none")) {
+            fixture.seedKnownIdentity();
+            fixture.startRound();
+            int dispatches = fixture.log.countReason("DELEGATE_DISPATCHING");
+            observeBondingAtFirstCheckpoint(fixture, checks);
+            advanceFromFirstCheckpointToDeadline(fixture);
+            fixture.log.awaitEvent("ROUND_DEADLINE_WHILE_BONDING", "ROUND_DEADLINE");
+
+            fixture.device.setBondStateForTest(BluetoothDevice.BOND_NONE);
+            PairingCoordinator.identity(KNOWN_PEN);
+            String failure = fixture.log.awaitEvent("QUERY_BONDING_RETURNED_NONE", "COIL_IDENTITY_EVENT");
+            checks.isTrue(failure.contains(" bond_state=NONE"), "late failure records queried NONE");
+            checks.isTrue(failure.contains(" awaiting_bond_result=false"), "terminal NONE closes late-result qualification");
+            checks.equal(dispatches, fixture.log.countReason("DELEGATE_DISPATCHING"), "late NONE does not resend");
+            checks.equal(0, fixture.handler.pendingCountForTest(), "late NONE leaves no timer");
+
+            int queries = fixture.device.bondStateQueryCountForTest();
+            PairingCoordinator.identity(KNOWN_PEN);
+            SystemClock.advanceForTest(60_000);
+            settle(30);
+            checks.equal(queries, fixture.device.bondStateQueryCountForTest(), "terminal round does not keep querying");
+        }
+    }
+
+    private static void lateQueryLossDoesNotSpinThenBondedSucceeds(Checks checks) throws Exception {
+        try (Fixture fixture = new Fixture("bonding-deadline-query-loss")) {
+            fixture.seedKnownIdentity();
+            fixture.startRound();
+            int dispatches = fixture.log.countReason("DELEGATE_DISPATCHING");
+            observeBondingAtFirstCheckpoint(fixture, checks);
+            fixture.device.setBondStateForTest(-1);
+            advanceFromFirstCheckpointToDeadline(fixture);
+
+            String expired = fixture.log.awaitEvent("ROUND_DEADLINE_WHILE_BONDING", "ROUND_DEADLINE");
+            checks.isTrue(expired.contains(" bond_state=UNKNOWN(-1)"), "deadline records the invalid query");
+            checks.isTrue(expired.contains(" awaiting_bond_result=true"), "observed BONDING survives a failed deadline query");
+            checks.equal(0, fixture.handler.pendingCountForTest(), "failed deadline query leaves no immediate task");
+            int queries = fixture.device.bondStateQueryCountForTest();
+            SystemClock.advanceForTest(5_000);
+            settle(30);
+            checks.equal(queries, fixture.device.bondStateQueryCountForTest(), "failed deadline query does not spin");
+
+            fixture.device.setBondStateForTest(BluetoothDevice.BOND_BONDED);
+            PairingCoordinator.identity(KNOWN_PEN);
+            String success = fixture.log.awaitEvent("PAIRING_SUCCEEDED", "COIL_IDENTITY_EVENT");
+            checks.isTrue(success.contains(" bond_state=BONDED"), "late callback recovers the real BONDED state");
+            checks.equal(queries + 1, fixture.device.bondStateQueryCountForTest(), "late callback queries exactly once");
+            checks.equal(dispatches, fixture.log.countReason("DELEGATE_DISPATCHING"), "late recovery does not resend");
+            checks.equal(0, fixture.handler.pendingCountForTest(), "late recovery leaves no timer");
         }
     }
 
@@ -425,9 +500,9 @@ public final class PairingCoordinatorTest {
             synchronized (fixture.logOwner) {
                 Files.write(fixture.root.resolve("controller.log"), new byte[262145]);
                 PairingCoordinator.observe("DOCKED");
-                settle(20);
+                settle(50);
                 checks.equal(262145L, Files.size(fixture.root.resolve("controller.log")),
-                        "coordinator cannot bypass the existing owner lock");
+                        "coordinator cannot bypass the owner monitor");
                 checks.isTrue(!Files.exists(fixture.root.resolve("controller.log.1")),
                         "coordinator cannot rotate while the owner monitor is held");
                 fixture.logOwner.log("STATE generation=1 controller_rotation=1");
@@ -435,108 +510,72 @@ public final class PairingCoordinatorTest {
             fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
             fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
             checks.equal(262145L, Files.size(fixture.root.resolve("controller.log.1")),
-                    "the closed old file receives no coordinator writes");
+                    "closed old file receives no coordinator writes");
             String current = Files.readString(fixture.root.resolve("controller.log"));
             checks.isTrue(current.contains("STATE generation=1 controller_rotation=1"),
-                    "existing controller line is retained in the current file");
+                    "existing controller line is retained");
             checks.isTrue(current.contains("PAIR_COORD reason=REQUEST_KNOWN"),
-                    "coordinator line follows the same rotation into the current file");
+                    "coordinator follows the owner's rotation into the current file");
         }
     }
 
-    private static void unknownBondAtDeadlineClearsTimers(Checks checks) throws Exception {
-        try (Fixture fixture = new Fixture("unknown-bond-deadline")) {
-            PairingCoordinator.observe("DOCKED");
-            fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
-            fixture.device.setBondStateForTest(-1);
-            SystemClock.advanceForTest(45000);
-            fixture.log.awaitEvent("DELEGATE_NO_BOND_PROGRESS_OBSERVED", "ROUND_DEADLINE");
-            checks.equal(0, fixture.registration().handler.pendingCountForTest(), "expired unknown bond leaves no timers");
-            int queries = fixture.device.bondStateQueryCountForTest();
-            SystemClock.advanceForTest(2000);
-            settle(30);
-            checks.equal(queries, fixture.device.bondStateQueryCountForTest(), "no immediate query loop after deadline");
-            checks.equal(1, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "), "no new attempt after query loss");
-            checks.equal(1, fixture.log.countContaining(" source=ROUND_DEADLINE "), "deadline callback executes once");
-        }
-    }
-
-    private static void diagnosticNoBondProgress(Checks checks) throws Exception {
-        try (Fixture fixture = new Fixture("diag-no-progress")) {
-            PairingCoordinator.observe("DOCKED");
-            fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
-            fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
-            int dispatches = fixture.log.countContaining("reason=DELEGATE_DISPATCHING ");
-            SystemClock.advanceForTest(PairingPolicy.ROUND_TIMEOUT_MS);
-            String line = fixture.log.awaitEvent("DELEGATE_NO_BOND_PROGRESS_OBSERVED", "ROUND_DEADLINE");
-            checks.isTrue(line.contains(" query_ms="), "timeout diagnostic records query_ms");
-            checks.equal(dispatches, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "), "timeout does not resend");
-        }
-    }
-
-    private static void diagnosticPeerEventFailure(Checks checks) throws Exception {
-        try (Fixture fixture = new Fixture("diag-peer")) {
-            PairingCoordinator.observe("DOCKED");
-            fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
-            fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
-
-            fixture.sendPeerEvent(BluetoothDevice.ACTION_ACL_CONNECTED);
-            String observed = fixture.log.awaitEvent("PEER_EVENT_OBSERVED", "BLUETOOTH_EVENT");
-            checks.isTrue(observed.contains(" pairing_request=false"), "ACL event classified as peer");
-
-            fixture.sendBondEvent(BluetoothDevice.BOND_BONDING);
-            fixture.log.awaitEvent("BONDING_NO_RETRY", "BOND_EVENT");
-            fixture.sendBondEvent(BluetoothDevice.BOND_NONE);
-            fixture.log.awaitEvent("PAIRING_FAILED_AFTER_PEER_EVENT", "BOND_EVENT");
-            checks.equal(1, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "), "peer failure does not resend");
-        }
-    }
-
-    private static void diagnosticPromptFailure(Checks checks) throws Exception {
-        try (Fixture fixture = new Fixture("diag-prompt")) {
-            PairingCoordinator.observe("DOCKED");
-            fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
-            fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
-
-            fixture.sendPeerEvent(BluetoothDevice.ACTION_PAIRING_REQUEST);
-            String observed = fixture.log.awaitEvent("PEER_EVENT_OBSERVED", "BLUETOOTH_EVENT");
-            checks.isTrue(observed.contains(" pairing_request=true"), "pairing request is separately recorded");
-
-            fixture.sendBondEvent(BluetoothDevice.BOND_BONDING);
-            fixture.log.awaitEvent("BONDING_NO_RETRY", "BOND_EVENT");
-            fixture.sendBondEvent(BluetoothDevice.BOND_NONE);
-            fixture.log.awaitEvent("PAIRING_FAILED_AFTER_PROMPT", "BOND_EVENT");
-            checks.equal(1, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "), "prompt failure does not resend");
-        }
-    }
-
-    private static void diagnosticAuthRejected(Checks checks) throws Exception {
-        try (Fixture fixture = new Fixture("diag-auth")) {
-            PairingCoordinator.observe("DOCKED");
-            fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
-            fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
-
-            fixture.sendBondEvent(BluetoothDevice.BOND_BONDING);
-            fixture.log.awaitEvent("BONDING_NO_RETRY", "BOND_EVENT");
-            fixture.sendBondEventWithReason(BluetoothDevice.BOND_NONE, 2);
-            String rejected = fixture.log.awaitEvent("PAIRING_AUTH_REJECTED", "BOND_EVENT");
-            checks.isTrue(rejected.contains(" unbond_reason=2"), "authentication reason is preserved");
-            checks.equal(1, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "), "auth rejection does not resend");
-        }
-    }
-
-    private static void identityMismatchIsDiagnosticOnly(Checks checks) throws Exception {
-        try (Fixture fixture = new Fixture("identity-diagnostic")) {
+    private static void identityMismatchKeepsFixedTarget(Checks checks) throws Exception {
+        try (Fixture fixture = new Fixture("identity-mismatch")) {
+            int queries = fixture.adapter.remoteDeviceQueryCountForTest();
             PairingCoordinator.identity(OTHER_PEN);
-            String mismatch = fixture.log.awaitEvent("IDENTITY_MISMATCH_FIXED_TARGET", "COIL_IDENTITY");
-            checks.isTrue(mismatch.contains("known=" + KNOWN_PEN), "fixed target is logged");
-            checks.isTrue(mismatch.contains("coil=" + OTHER_PEN), "mismatching coil identity is logged");
+            String mismatch = fixture.log.awaitEvent("IDENTITY_MISMATCH_FIXED_TARGET", "COIL_IDENTITY_EVENT");
+            checks.isTrue(mismatch.contains(" coil=" + OTHER_PEN), "mismatching coil identity is logged");
+            checks.equal(queries, fixture.adapter.remoteDeviceQueryCountForTest(),
+                    "first valid coil identity is stored without an extra query");
 
-            PairingCoordinator.observe("DOCKED");
-            String request = fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
-            checks.isTrue(request.contains("mac=" + KNOWN_PEN), "diagnostic does not replace production target");
-            fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
+            fixture.startRound();
+            String request = fixture.log.sourceLines("PHYSICAL_EDGE").get(0);
+            checks.isTrue(request.contains(" mac=" + KNOWN_PEN), "fixed target remains the request address");
+            checks.equal(0, fixture.log.countReason("PAIRING_FAILED"), "identity mismatch is not a policy implementation");
         }
+    }
+
+    private static void observeBondingAtFirstCheckpoint(Fixture fixture, Checks checks) throws Exception {
+        fixture.device.setBondStateForTest(BluetoothDevice.BOND_BONDING);
+        SystemClock.advanceForTest(2_000);
+        String bonding = fixture.log.awaitEvent("BONDING_NO_RETRY", "ROUND_CHECKPOINT");
+        checks.isTrue(bonding.contains(" bond_state=BONDING"), "first fixed checkpoint observes BONDING");
+        checks.isTrue(bonding.contains(" awaiting_bond_result=true"), "BONDING marks the round as awaiting a terminal result");
+        checks.equal(fixture.log.countReason("DELEGATE_DISPATCHING"), 1,
+                "known target is delegated only once before BONDING");
+    }
+
+    private static void advanceFromFirstCheckpointToDeadline(Fixture fixture) throws Exception {
+        SystemClock.advanceForTest(PairingPolicy.ROUND_TIMEOUT_MS - 2_000);
+        fixture.log.awaitEvent("ROUND_DEADLINE_WHILE_BONDING", "ROUND_DEADLINE");
+    }
+
+    private static Object currentCoordinatorForTest() throws ReflectiveOperationException {
+        Field instance = PairingCoordinator.class.getDeclaredField("instance");
+        instance.setAccessible(true);
+        return instance.get(null);
+    }
+
+    private static long[] checkpointOffsetsForTest() throws ReflectiveOperationException {
+        Field field = PairingCoordinator.class.getDeclaredField("RESULT_CHECKPOINT_OFFSETS_MS");
+        field.setAccessible(true);
+        return ((long[]) field.get(null)).clone();
+    }
+
+    private static <T> T privateField(Object target, String name, Class<T> type)
+            throws ReflectiveOperationException {
+        Field field = target.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        return type.cast(field.get(target));
+    }
+
+    private static void awaitPending(Handler handler, int expected) {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
+        while (System.nanoTime() < deadline) {
+            if (handler.pendingCountForTest() >= expected) return;
+            settle(5);
+        }
+        throw new AssertionError("timed out waiting for " + expected + " pending handler task(s)");
     }
 
     private static void settle(long millis) {
@@ -603,7 +642,8 @@ public final class PairingCoordinatorTest {
         final BluetoothDevice device;
         final LogProbe log;
         final ControllerLogFixture logOwner;
-        private final HandlerThread pairingThread;
+        final Handler handler;
+        final HandlerThread thread;
 
         Fixture(String name) throws Exception {
             PairingCoordinator.stop();
@@ -613,55 +653,35 @@ public final class PairingCoordinatorTest {
             Files.createDirectories(root);
             context = new Context();
             adapter = new BluetoothAdapter(true);
-            device = adapter.addDeviceForTest(KNOWN_PEN, PEN_NAME, BluetoothDevice.BOND_NONE);
+            device = adapter.addDeviceForTest(KNOWN_PEN, "Lenovo Tab Pen Pro 2", BluetoothDevice.BOND_NONE);
             logOwner = new ControllerLogFixture(root);
             PairingCoordinator.start(context, adapter, root, true, logOwner);
-            Context.Registration registration = context.registrationForTest();
-            if (registration == null) throw new AssertionError("PairingCoordinator.start did not register");
-            pairingThread = (HandlerThread) registration.handler.getLooper().getThread();
+
+            Object coordinator = currentCoordinatorForTest();
+            if (coordinator == null) throw new AssertionError("PairingCoordinator.start did not create an instance");
+            handler = privateField(coordinator, "handler", Handler.class);
+            thread = privateField(coordinator, "thread", HandlerThread.class);
             log = new LogProbe(root.resolve("controller.log"));
-            log.awaitContains("reason=REGISTRATION_CALL_RETURNED source=BOOTSTRAP");
+            log.awaitEvent("COORDINATOR_READY", "BOOTSTRAP");
         }
 
-        Context.Registration registration() {
-            Context.Registration current = context.registrationForTest();
-            if (current == null) throw new AssertionError("receiver is not registered");
-            return current;
+        void seedKnownIdentity() {
+            PairingCoordinator.identity(KNOWN_PEN);
         }
 
-        void sendAdapterEvent(int state) {
-            Intent intent = new Intent(BluetoothAdapter.ACTION_STATE_CHANGED);
-            intent.putExtra(BluetoothAdapter.EXTRA_STATE, state);
-            context.sendBroadcastForTest(intent);
-        }
-
-        void sendBondEvent(int state) {
-            Intent intent = new Intent(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
-            intent.putExtra(BluetoothDevice.EXTRA_DEVICE, device);
-            intent.putExtra(BluetoothDevice.EXTRA_BOND_STATE, state);
-            context.sendBroadcastForTest(intent);
-        }
-
-        void sendBondEventWithReason(int state, int reason) {
-            Intent intent = new Intent(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
-            intent.putExtra(BluetoothDevice.EXTRA_DEVICE, device);
-            intent.putExtra(BluetoothDevice.EXTRA_BOND_STATE, state);
-            intent.putExtra(BluetoothDevice.EXTRA_REASON, reason);
-            context.sendBroadcastForTest(intent);
-        }
-
-        void sendPeerEvent(String action) {
-            Intent intent = new Intent(action);
-            intent.putExtra(BluetoothDevice.EXTRA_DEVICE, device);
-            context.sendBroadcastForTest(intent);
+        void startRound() throws Exception {
+            PairingCoordinator.observe("DOCKED");
+            log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
+            log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
+            awaitPending(handler, 1);
         }
 
         @Override
         public void close() {
             PairingCoordinator.stop();
-            if (pairingThread.isAlive()) {
+            if (thread.isAlive()) {
                 try {
-                    pairingThread.awaitTerminationForTest(2000);
+                    thread.awaitTerminationForTest(2000);
                 } catch (InterruptedException interrupted) {
                     Thread.currentThread().interrupt();
                     throw new RuntimeException("interrupted while closing fixture", interrupted);
@@ -696,9 +716,9 @@ public final class PairingCoordinatorTest {
             return false;
         }
 
-        int countContaining(String fragment) {
+        int countReason(String reason) {
             int count = 0;
-            for (String line : lines()) if (line.contains(fragment)) count++;
+            for (String line : lines()) if (reason.equals(logField(line, "reason"))) count++;
             return count;
         }
 
@@ -706,15 +726,6 @@ public final class PairingCoordinatorTest {
             List<String> result = new ArrayList<>();
             for (String line : lines()) if (source.equals(logField(line, "source"))) result.add(line);
             return result;
-        }
-
-        String awaitContains(String fragment) {
-            long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(TIMEOUT_MS);
-            while (System.nanoTime() < deadline) {
-                for (String line : lines()) if (line.contains(fragment)) return line;
-                settle(5);
-            }
-            throw new AssertionError("timed out waiting for log fragment: " + fragment + "\n" + dump());
         }
 
         String awaitEvent(String reason, String source) {

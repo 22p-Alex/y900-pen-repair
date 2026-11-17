@@ -143,15 +143,15 @@ def main():
         merged, "-o", OUT / "controller.dex")
     disassemble(OUT / "controller.dex", rebuilt)
     proof = preservation(reference, rebuilt, True)
-    forbidden = ("->createBond(", "->removeBond(", "->connectGatt(", "->cancelBondProcess(", "->enable(")
+    forbidden = ("->registerReceiver(", "->createBond(", "->removeBond(", "->connectGatt(", "->cancelBondProcess(", "->enable(")
     new_text = "\n".join(p.read_text() for p in extra.rglob("*.smali"))
     assert not any(token in new_text for token in forbidden), "unallowed Bluetooth mutation API"
     manifest = {"baseline_sha256": EXPECTED, "output_sha256": sha(OUT / "controller.dex"),
                 "source_sha256": {str(p.relative_to(ROOT)): sha(p) for p in sources},
                 "roundtrip": reference_proof, "preservation": proof,
                 "forbidden_api_calls": [], "device_deployed": False,
-                "runtime_subscription_verified": False,
-                "deployment_blockers": ["SDK37 AMS refuses root Context receiver registration; event ingress must be revised"]}
+                "bluetooth_broadcast_subscription": "not_used",
+                "event_ingress": ["physical_read_edges", "coil_identity_callbacks", "finite_round_checkpoints"]}
     (EVIDENCE / "build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(json.dumps(manifest, indent=2))
 

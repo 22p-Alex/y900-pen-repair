@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Patch only two methods of the pinned current controller; preserve other classes."""
 import hashlib
+import difflib
 import json
 from pathlib import Path
 import re
@@ -89,12 +90,14 @@ def main():
     controller = merged / "penfix/ControllerDaemon.smali"
     text = controller.read_text()
     startup = """    iget-object v12, v1, Lpenfix/ControllerDaemon;->bt:Lpenfix/RomBluetooth;
-    iget-object v13, v12, Lpenfix/RomBluetooth;->context:Landroid/content/Context;
-    iget-object v12, v12, Lpenfix/RomBluetooth;->adapter:Landroid/bluetooth/BluetoothAdapter;
+    iget-object v13, v12, Lpenfix/RomBluetooth;->adapter:Landroid/bluetooth/BluetoothAdapter;
+    iget-object v12, v12, Lpenfix/RomBluetooth;->context:Landroid/content/Context;
     iget-object v14, v1, Lpenfix/ControllerDaemon;->root:Ljava/nio/file/Path;
     iget-object v15, v1, Lpenfix/ControllerDaemon;->core:Lpenfix/core/Controller;
     iget-boolean v15, v15, Lpenfix/core/Controller;->active:Z
-    invoke-static {v13, v12, v14, v15}, Lpenfix/pairing/PairingCoordinator;->start(Landroid/content/Context;Landroid/bluetooth/BluetoothAdapter;Ljava/nio/file/Path;Z)V
+    # Range v12..v16 is scratch here; v0..v11 retain original live strings and parameters.
+    move-object/from16 v16, v1
+    invoke-static/range {v12 .. v16}, Lpenfix/pairing/PairingCoordinator;->start(Landroid/content/Context;Landroid/bluetooth/BluetoothAdapter;Ljava/nio/file/Path;ZLjava/lang/Object;)V
 
 """
     marker = "    .line 294\n    iget-object v12, v1, Lpenfix/ControllerDaemon;->core:Lpenfix/core/Controller;"
@@ -114,6 +117,11 @@ def main():
 """
     new = replace_once(old, "    .line 313\n", insertion + "    .line 313\n")
     controller.write_text(text.replace(old, new))
+    diff = "".join(difflib.unified_diff(
+        (original / "penfix/ControllerDaemon.smali").read_text().splitlines(keepends=True),
+        controller.read_text().splitlines(keepends=True),
+        fromfile="baseline/ControllerDaemon.smali", tofile="candidate/ControllerDaemon.smali"))
+    (EVIDENCE / "controller-injection.diff").write_text(diff)
 
     classes, dex = BUILD / "classes", BUILD / "dex"
     classes.mkdir(); dex.mkdir()
@@ -141,7 +149,9 @@ def main():
     manifest = {"baseline_sha256": EXPECTED, "output_sha256": sha(OUT / "controller.dex"),
                 "source_sha256": {str(p.relative_to(ROOT)): sha(p) for p in sources},
                 "roundtrip": reference_proof, "preservation": proof,
-                "forbidden_api_calls": [], "device_deployed": False}
+                "forbidden_api_calls": [], "device_deployed": False,
+                "runtime_subscription_verified": False,
+                "deployment_blockers": ["SDK37 AMS refuses root Context receiver registration; event ingress must be revised"]}
     (EVIDENCE / "build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(json.dumps(manifest, indent=2))
 

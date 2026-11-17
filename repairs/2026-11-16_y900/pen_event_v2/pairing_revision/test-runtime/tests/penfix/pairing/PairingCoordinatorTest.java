@@ -12,6 +12,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -43,6 +46,8 @@ public final class PairingCoordinatorTest {
                 new Case("bonding-deadline-then-none-remains-failure", PairingCoordinatorTest::bondingDeadlineThenNoneRemainsFailure),
                 new Case("bonding-deadline-query-loss-then-bonded-is-success", PairingCoordinatorTest::bondingDeadlineQueryLossThenBondedIsSuccess),
                 new Case("dispatch-revocation-lists-live-conditions", PairingCoordinatorTest::dispatchRevocationListsLiveConditions),
+                new Case("controller-log-rotation-shares-owner-monitor", PairingCoordinatorTest::controllerLogRotationSharesOwnerMonitor),
+                new Case("subscription-requires-real-callback", PairingCoordinatorTest::subscriptionRequiresRealCallback),
                 new Case("diagnostic-no-bond-progress", PairingCoordinatorTest::diagnosticNoBondProgress),
                 new Case("unknown-bond-at-deadline-clears-timers", PairingCoordinatorTest::unknownBondAtDeadlineClearsTimers),
                 new Case("diagnostic-peer-event-failure", PairingCoordinatorTest::diagnosticPeerEventFailure),
@@ -102,6 +107,22 @@ public final class PairingCoordinatorTest {
             checks.isTrue(callbackThread.get() != Thread.currentThread(), "looper uses a worker thread");
             checks.equal("pen-pair-events", callbackName.get(), "HandlerThread name");
             checks.isTrue(looper.getThread().isAlive(), "looper thread remains alive");
+        }
+    }
+
+    private static void subscriptionRequiresRealCallback(Checks checks) throws Exception {
+        try (Fixture fixture = new Fixture("subscription-callback-proof")) {
+            checks.equal(0, fixture.log.countContaining("reason=SUBSCRIBED "),
+                    "a returned registration call cannot claim successful subscription");
+            fixture.sendAdapterEvent(BluetoothAdapter.STATE_ON);
+            String subscribed = fixture.log.awaitEvent("SUBSCRIBED", "BLUETOOTH_EVENT");
+            checks.isTrue(subscribed.contains("evidence=first_callback"),
+                    "subscription evidence names its actual callback");
+            fixture.log.awaitEvent("DOCK_UNKNOWN", "ADAPTER_EVENT");
+            fixture.sendAdapterEvent(BluetoothAdapter.STATE_ON);
+            settle(20);
+            checks.equal(1, fixture.log.countContaining("reason=SUBSCRIBED "),
+                    "the first real callback is recorded only once");
         }
     }
 
@@ -399,6 +420,30 @@ public final class PairingCoordinatorTest {
         }
     }
 
+    private static void controllerLogRotationSharesOwnerMonitor(Checks checks) throws Exception {
+        try (Fixture fixture = new Fixture("controller-log-rotation")) {
+            synchronized (fixture.logOwner) {
+                Files.write(fixture.root.resolve("controller.log"), new byte[262145]);
+                PairingCoordinator.observe("DOCKED");
+                settle(20);
+                checks.equal(262145L, Files.size(fixture.root.resolve("controller.log")),
+                        "coordinator cannot bypass the existing owner lock");
+                checks.isTrue(!Files.exists(fixture.root.resolve("controller.log.1")),
+                        "coordinator cannot rotate while the owner monitor is held");
+                fixture.logOwner.log("STATE generation=1 controller_rotation=1");
+            }
+            fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
+            fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
+            checks.equal(262145L, Files.size(fixture.root.resolve("controller.log.1")),
+                    "the closed old file receives no coordinator writes");
+            String current = Files.readString(fixture.root.resolve("controller.log"));
+            checks.isTrue(current.contains("STATE generation=1 controller_rotation=1"),
+                    "existing controller line is retained in the current file");
+            checks.isTrue(current.contains("PAIR_COORD reason=REQUEST_KNOWN"),
+                    "coordinator line follows the same rotation into the current file");
+        }
+    }
+
     private static void unknownBondAtDeadlineClearsTimers(Checks checks) throws Exception {
         try (Fixture fixture = new Fixture("unknown-bond-deadline")) {
             PairingCoordinator.observe("DOCKED");
@@ -538,12 +583,26 @@ public final class PairingCoordinatorTest {
         }
     }
 
+    /** The existing ROM controller's log contract: one monitor owns rotation and append. */
+    private static final class ControllerLogFixture {
+        final Path root;
+        ControllerLogFixture(Path root) { this.root = root; }
+        private synchronized void log(String text) throws IOException {
+            Path file = root.resolve("controller.log");
+            if (Files.exists(file) && Files.size(file) > 262144)
+                Files.move(file, root.resolve("controller.log.1"), StandardCopyOption.REPLACE_EXISTING);
+            Files.write(file, (SystemClock.elapsedRealtime() + " " + text + "\n").getBytes(StandardCharsets.UTF_8),
+                    StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        }
+    }
+
     private static final class Fixture implements AutoCloseable {
         final Path root;
         final Context context;
         final BluetoothAdapter adapter;
         final BluetoothDevice device;
         final LogProbe log;
+        final ControllerLogFixture logOwner;
         private final HandlerThread pairingThread;
 
         Fixture(String name) throws Exception {
@@ -555,12 +614,13 @@ public final class PairingCoordinatorTest {
             context = new Context();
             adapter = new BluetoothAdapter(true);
             device = adapter.addDeviceForTest(KNOWN_PEN, PEN_NAME, BluetoothDevice.BOND_NONE);
-            PairingCoordinator.start(context, adapter, root, true);
+            logOwner = new ControllerLogFixture(root);
+            PairingCoordinator.start(context, adapter, root, true, logOwner);
             Context.Registration registration = context.registrationForTest();
             if (registration == null) throw new AssertionError("PairingCoordinator.start did not register");
             pairingThread = (HandlerThread) registration.handler.getLooper().getThread();
             log = new LogProbe(root.resolve("controller.log"));
-            log.awaitContains("reason=SUBSCRIBED source=BOOTSTRAP");
+            log.awaitContains("reason=REGISTRATION_CALL_RETURNED source=BOOTSTRAP");
         }
 
         Context.Registration registration() {

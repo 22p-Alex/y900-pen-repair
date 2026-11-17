@@ -4,8 +4,8 @@
 
 ## 结论
 
-- 最终结果：Policy **56 条断言通过**；Coordinator **17/17 场景通过，96 条断言，0 失败**。
-- 最近一次实际运行耗时：547 ms。
+- 最终结果：Policy **56 条断言通过**；Coordinator **19/19 场景通过，104 条断言，0 失败**。
+- 最近一次实际运行耗时：612 ms。
 - 编译无警告：`runtime/compile-output.txt` 为 0 字节。
 - 测试直接编译真实 `../src/penfix/pairing/PairingCoordinator.java` 与 `PairingPolicy.java`；未复制生产逻辑。原12项由子代理完成；第13项修复UNKNOWN_BOND过期空转；本次新增第8–10项处理BONDING跨45秒的BONDED、NONE及查询失效路径，第11项验证DISPATCH_REVOKED列出全部实际条件。
 - 未连接设备、未执行 Git、未发真实配对广播。主机上 `/system/bin/am` 不存在；`run.sh` 若检测到该路径存在会拒绝运行。
@@ -32,7 +32,7 @@ java -cp test-runtime/.build/classes penfix.pairing.PairingCoordinatorTest
 
 | 文件 | SHA-256 |
 | --- | --- |
-| `src/penfix/pairing/PairingCoordinator.java` | `aaebfba38ccade09750baa28d438eb6aa7345e8a76791e30e6dbc2d42eeafb2c` |
+| `src/penfix/pairing/PairingCoordinator.java` | `1765a79329c52d32d5d99c6a17244718d1f00fe8dec59362c7b06d5a895aca8f` |
 | `src/penfix/pairing/PairingPolicy.java` | `57bf4376fa252aa7dab2ed02a6e4f3652d60b17c1b6ca22ed0185f6e7ef3cfd1` |
 
 ## 场景与断言数
@@ -69,3 +69,5 @@ java -cp test-runtime/.build/classes penfix.pairing.PairingCoordinatorTest
 - `test-runtime/TEST_REPORT.md`
 
 `BluetoothAdapter.java` 只增加测试用查询闸门，使dispatch线程可在真实生产Coordinator的发送前检查处暂停，以稳定验证多条件撤销日志；不改变生产判断。`.build/` 与 `runtime/` 是脚本可重复生成的本目录构建产物和证据。
+
+主代理补充C3：通过原ControllerDaemon私有同步log入口写入，轮转和所有controller.log写入共享同一monitor；新增锁竞争/轮转回归。注册调用返回只写REGISTRATION_CALL_RETURNED，首次实际回调才写SUBSCRIBED；新增负控制避免误报订阅。此版本仍被ROM root广播入口阻塞，按Fable005随后删除广播结构；本报告记本逻辑单元验证，不表示可部署。

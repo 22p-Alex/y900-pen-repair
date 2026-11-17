@@ -10,9 +10,8 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.SystemClock;
 import java.io.File;
-import java.io.FileOutputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -26,7 +25,8 @@ public final class PairingCoordinator {
     private static volatile PairingCoordinator instance;
     private final Context context;
     private final BluetoothAdapter adapter;
-    private final File logFile;
+    private final Object logOwner;
+    private final Method logMethod;
     private final PairingPolicy policy = new PairingPolicy();
     private final HandlerThread thread = new HandlerThread("pen-pair-events");
     private final Handler handler;
@@ -36,6 +36,7 @@ public final class PairingCoordinator {
     private volatile Process command;
     private long diagnosticGeneration = -1;
     private boolean sawBonding, sawPeer, sawPairingRequest;
+    private boolean subscriptionObserved;
     private int unbondReason = -1;
     private final Runnable retry = () -> reconcile("RETRY_DEADLINE");
     private final Runnable deadline = () -> reconcile("ROUND_DEADLINE");
@@ -43,6 +44,7 @@ public final class PairingCoordinator {
         @Override public void onReceive(Context unused, Intent intent) {
             if (closed || intent == null) return;
             if (BluetoothAdapter.ACTION_STATE_CHANGED.equals(intent.getAction())) {
+                subscriptionObserved();
                 // Turning off immediately revokes queued work, before another handler callback.
                 int state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1);
                 if (state != BluetoothAdapter.STATE_ON)
@@ -51,6 +53,7 @@ public final class PairingCoordinator {
             } else if (BluetoothDevice.ACTION_BOND_STATE_CHANGED.equals(intent.getAction())) {
                 BluetoothDevice device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
                 if (!isTarget(device)) return;
+                subscriptionObserved();
                 // Preserve BONDING->NONE even if the binder already returns the later state.
                 int state = intent.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, PairingPolicy.UNKNOWN_BOND);
                 if (state == BluetoothDevice.BOND_BONDING) sawBonding = true;
@@ -61,6 +64,7 @@ public final class PairingCoordinator {
                     BluetoothDevice.ACTION_ACL_CONNECTED.equals(intent.getAction())) {
                 BluetoothDevice device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
                 if (!isTarget(device)) return;
+                subscriptionObserved();
                 sawPeer = true;
                 if (BluetoothDevice.ACTION_PAIRING_REQUEST.equals(intent.getAction())) sawPairingRequest = true;
                 log("PEER_EVENT_OBSERVED", "BLUETOOTH_EVENT", "pairing_request=" + sawPairingRequest);
@@ -68,8 +72,11 @@ public final class PairingCoordinator {
         }
     };
 
-    private PairingCoordinator(Context context, BluetoothAdapter adapter, Path root) {
-        this.context = context; this.adapter = adapter; logFile = root.resolve("controller.log").toFile();
+    private PairingCoordinator(Context context, BluetoothAdapter adapter, Path root, Object owner) throws Exception {
+        this.context = context; this.adapter = adapter;
+        // Every writer uses the controller's existing synchronized rotate-and-append path.
+        logOwner = owner; logMethod = owner.getClass().getDeclaredMethod("log", String.class);
+        logMethod.setAccessible(true);
         thread.start(); handler = new Handler(thread.getLooper());
         IntentFilter filter = new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED);
         filter.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
@@ -82,14 +89,15 @@ public final class PairingCoordinator {
             closed = true; thread.quitSafely();
             throw problem;
         }
-        log("SUBSCRIBED", "BOOTSTRAP", "");
+        // SDK37 can silently refuse root registrations. An API return proves no delivery.
+        log("REGISTRATION_CALL_RETURNED", "BOOTSTRAP", "subscription_verified=false");
     }
-    public static synchronized void start(Context context, BluetoothAdapter adapter, Path root, boolean active) {
+    public static synchronized void start(Context context, BluetoothAdapter adapter, Path root, boolean active, Object owner) {
         if (!active || instance != null) return;
-        try { instance = new PairingCoordinator(context, adapter, root); }
+        try { instance = new PairingCoordinator(context, adapter, root, owner); }
         catch (Throwable problem) {
             // Optional companion failure cannot kill existing writing/feedback behavior.
-            append(root.resolve("controller.log").toFile(), "PAIR_COORD reason=START_FAILED error=" + problem.getClass().getSimpleName());
+            System.out.println(SystemClock.elapsedRealtime() + " PAIR_COORD reason=START_FAILED error=" + problem.getClass().getSimpleName());
         }
     }
     public static void observe(Object reading) {
@@ -136,6 +144,11 @@ public final class PairingCoordinator {
                     return BluetoothDevice.BOND_BONDED;
             return BluetoothDevice.BOND_NONE;
         } catch (Throwable problem) { return PairingPolicy.UNKNOWN_BOND; }
+    }
+    private void subscriptionObserved() {
+        if (subscriptionObserved) return;
+        subscriptionObserved = true;
+        log("SUBSCRIBED", "BLUETOOTH_EVENT", "evidence=first_callback");
     }
     private boolean isTarget(BluetoothDevice device) {
         if (device == null) return false;
@@ -242,11 +255,12 @@ public final class PairingCoordinator {
         return state < 0 ? "UNKNOWN(" + state + ")" : "STATE_" + state;
     }
     private void log(String reason, String source, String extra) {
-        append(logFile, "PAIR_COORD reason=" + reason + " source=" + source + " " + extra);
-    }
-    private static void append(File file, String line) {
-        try (FileOutputStream output = new FileOutputStream(file, true)) {
-            output.write((SystemClock.elapsedRealtime() + " " + line + "\n").getBytes(StandardCharsets.UTF_8));
-        } catch (Throwable ignored) { }
+        String line = "PAIR_COORD reason=" + reason + " source=" + source + " " + extra;
+        try { logMethod.invoke(logOwner, line); }
+        catch (Throwable problem) {
+            // Launcher stdout is the error path; never race a second file writer with rotation.
+            System.out.println(SystemClock.elapsedRealtime() + " PAIR_COORD reason=LOG_WRITE_FAILED error=" +
+                    problem.getClass().getSimpleName() + " original=" + line);
+        }
     }
 }

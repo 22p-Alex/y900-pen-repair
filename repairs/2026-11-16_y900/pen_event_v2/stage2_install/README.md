@@ -1,4 +1,4 @@
-# 阶段2独立安装单元（待Fable审核，未部署）
+# 阶段2独立安装单元（离线审核通过）
 
 阶段2诊断源码由Fable `handoff/to-codex/006-stage-2-review.md` 通过，源码提交为ec4c6989884f7b49cd4e8c388a577b4e060d1c76。本目录只准备它的安装、备份和回滚；不把阶段1控制器捆绑进来。设备仍运行原版，以下命令尚未执行。
 
@@ -60,11 +60,11 @@ python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v
 审核通过后，设备端固定stage为 `/data/local/tmp/pen-stage2-reasons-e5930d931dd4e36f`。先核对远端脚本/产物与out/manifest.json摘要，再按独立步骤执行：
 
 ```sh
-sh /data/local/tmp/pen-stage2-reasons-e5930d931dd4e36f/device-stage2.sh check
-sh /data/local/tmp/pen-stage2-reasons-e5930d931dd4e36f/device-stage2.sh backup
-sh /data/local/tmp/pen-stage2-reasons-e5930d931dd4e36f/device-stage2.sh install
+/data/adb/ksu/bin/busybox sh /data/local/tmp/pen-stage2-reasons-e5930d931dd4e36f/device-stage2.sh check
+/data/adb/ksu/bin/busybox sh /data/local/tmp/pen-stage2-reasons-e5930d931dd4e36f/device-stage2.sh backup
+/data/adb/ksu/bin/busybox sh /data/local/tmp/pen-stage2-reasons-e5930d931dd4e36f/device-stage2.sh install
 # 必要时独立回滚：
-sh /data/local/tmp/pen-stage2-reasons-e5930d931dd4e36f/device-stage2.sh rollback
+/data/adb/ksu/bin/busybox sh /data/local/tmp/pen-stage2-reasons-e5930d931dd4e36f/device-stage2.sh rollback
 ```
 
 backup结束后必须拉回备份、复核哈希和原文件，再执行install。写操作前后各发INFO，阶段2安装单元先经Fable审核。不在本脚本中重启控制器、launcher、vendor进程或设备；安装完成只表示磁盘/安装包更新，已经运行的宿主可能保留旧模块代码，激活及实际JSON验收另行安排。根据实施边界，重启设备、发配对请求/解绑、push必须NEED-USER并等用户同意；本次候选尚未执行。
@@ -80,3 +80,7 @@ Fable007已通过安装单元离线审核，补充两条操作限制：安装中
 主机模拟测试9项通过（8.780秒）：check无写入；完整安装/回滚与scope/模式保留；坏候选；现网service改动；pm失败；package和module更新后service替换失败；回滚时外部新service；坏备份；外部scope变化。真实设备脚本仅路径/可执行程序位置在测试副本里换成一次性目录和命令桩，状态分支、固定哈希及更新顺序未复制重写。pm桩只允许path和install，任何卸载等操作都会失败。每项确认controller.dex无变化。完整输出在test-output/results.json。
 
 这些检查证明安装/失败路径与文件边界，不代替Android包更新、真实Xposed装载或实机笔验收。
+
+## 实机解释器约束（2026-11-17）
+
+首次backup在`/system/bin/sh`下于取得FD8锁时退出，`flock: Bad file descriptor`；仅创建了锁文件，未创建备份、未改变现网。相同设备上改用已存在的BusyBox ash后取锁成功，持锁期间第二实例被拒绝，退出后可再次取锁。证据在`handoff/evidence/codex-activation/stage2-shell-lock-probe.json`。因此所有check/backup/install/rollback统一使用上面的显式`/data/adb/ksu/bin/busybox sh`调用；不要用脚本的shebang直接执行或裸`sh`。安装脚本内容及审核哈希保持0de9eaed…78b5，锁逻辑没有删改，pm/vector关闭FD8的语句保持。

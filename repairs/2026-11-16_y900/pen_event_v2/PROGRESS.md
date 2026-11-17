@@ -49,3 +49,5 @@ Fable007正式通过阶段1无广播候选和阶段2安装单元；008声明用�
 2026-11-17 15:26用户撤销008设备写者声明，改由Codex接手，已发019。只读核对Fable中间状态全部符合：controller PID22837/starttime1471616存活、候选1bb2…已加载、disable/stop不存在、Hall stopped；logmark1774后有COORDINATOR_READY及ALREADY_BONDED、无DELEGATE_DISPATCHING，status DOCKED/link5/allowed=true，原桥接PID8959仍READY。launcher rc143是有意TERM后的单次退出，新进程已正常拉起。未进行任何额外设备写操作；020请求用户物理确认。阶段2现网仍ec30728f…APK/6527f1bb…service，尚未安装。
 
 2026-11-17 15:28阶段1用户确认“都正常，弹窗会自动关闭”；真实取放日志有REAL_INPUT及新吸附ALREADY_BONDED，无DELEGATE_DISPATCHING，bridge request_displayed/READY。021已发实机审核请求。阶段2stage/backup均尚不存在，无残留安装需接管；按最新用户指令，阶段1确认正常后继续阶段2，宿主激活方式另询问。
+
+2026-11-17阶段2暂存/check通过；首次backup在system sh下因FD8未继承而flock EBADF停止，仅创建空锁文件，备份及现网未改。026实机验证BusyBox ash取锁成功、双实例互斥及释放后重取，027记录用显式busybox sh执行同一审核脚本，脚本/产物哈希不变；操作README已补解释器约束。

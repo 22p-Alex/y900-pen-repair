@@ -69,6 +69,8 @@ sh /data/local/tmp/pen-stage2-reasons-e5930d931dd4e36f/device-stage2.sh rollback
 
 backup结束后必须拉回备份、复核哈希和原文件，再执行install。写操作前后各发INFO，阶段2安装单元先经Fable审核。不在本脚本中重启控制器、launcher、vendor进程或设备；安装完成只表示磁盘/安装包更新，已经运行的宿主可能保留旧模块代码，激活及实际JSON验收另行安排。根据实施边界，重启设备、发配对请求/解绑、push必须NEED-USER并等用户同意；本次候选尚未执行。
 
+Fable007已通过安装单元离线审核，补充两条操作限制：安装中途不要重启平板。模块APK替换完成而service哈希尚未更新时，重启会使service.sh因哈希不符exit 4，控制器launcher无法启动；必须用本单元rollback恢复一致状态。回滚后如要再次安装，先人工归档并移走已校验的旧备份目录，再重新backup；脚本不会覆盖旧备份。
+
 ## 安装失败与回滚
 
 四步安装顺序是验证备份和现场→覆盖安装系统APK→替换模块APK→替换service哈希配置。每一步写原子progress检查点，替换保留原文件模式/属主并restorecon。专用flock锁互斥，pm和vector子进程关闭锁FD8。只清理本次拥有的临时文件；备份始终保留，不依赖新候选文件才能回滚。

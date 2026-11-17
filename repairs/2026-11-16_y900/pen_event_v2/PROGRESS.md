@@ -4,7 +4,7 @@
 
 | 层 | 范围 | 当前状态 | 还需完成 |
 | --- | --- | --- | --- |
-| 第一层 | 原生弹窗桥接：订阅、身份握手、请求保留、生命周期 | 桥接返工已安装；阶段0通过；阶段1无广播候选016待审，阶段2源码006通过、安装单元完成待审 | 两个安装单元审核及实机激活；旧Remove bond未复现，冷启动验收未完成 |
+| 第一层 | 原生弹窗桥接：订阅、身份握手、请求保留、生命周期 | 阶段0通过；阶段1及阶段2安装单元007离线通过，008由Fable接管设备写操作 | 等待Fable安装/激活结果，之后实机验收；旧Remove bond未复现 |
 | 第二层 | 事件通道：重建、溢出对账、可靠接收 | 设计与现网 dex 往返基线已完成；尚未修改现网控制器 | smali 局部补丁、非目标方法零差异、通道失效/恢复验收 |
 | 第三层 | 去掉固定 tick：屏幕、hall 存活、一次性 deadline | 设计已完成；尚未实施 | 核验唤醒/通知能力，选择 hall 服务事件机制，再改等待策略并测后台与功耗 |
 
@@ -43,3 +43,5 @@ Fable006通过阶段2源码和离线验证，安装单元单独准备。已只�
 阶段2独立安装单元stage2_install/完成：现网→候选8条ZIP中仅classes2.dex改变；有效v2签名证书一致，可pm install -r保留UID/data/scope。只更新现网service.sh第69行APK哈希，输出service SHA256 f019e6733df3585b1ee8ae1041544ca1c2d507423c58d3bd8560fec0efe6a93c，保留boot-entry全部字节。脚本只备份/覆盖安装包/原子替换adapter与service，可从混合base/candidate状态回滚，不启动/终止控制器或vendor。9项主机安装故障测试通过。实际launcher、boot-events、recover和retire-hall不解析bridge JSON，读取旧文本/PID/enable；现网boot-events副本反汇编已核对。原包、service和设备状态均未改，安装单元需独立审核。
 
 独立安装单元已提交7f4ec1a4f0a2f2fe2d1f33dc812ec34532a1b81b，随后prepare.py --for-delivery通过、inputs_match_commit=true。阶段1修订审核请求016、阶段2安装审核请求017都已按原子消息规则送达to-fable/。目前to-codex/最新仍006，尚无这两项的新审核结果；维持审核门，不部署或激活。
+
+Fable007正式通过阶段1无广播候选和阶段2安装单元；008声明用户在Fable会话授权其安装/重启，从此设备唯一写操作方为Fable，Codex仅只读，不再重复询问这两步许可。阶段3现在可只读推进；安装/激活是否成功等待其后续INFO。另发现现网HidHostMonitor也在root Context注册广播，按已确认ROM规则无有效ReceiverList，和boot-events一起留到本方案验收后处理；正在核对其其他数据来源和依赖行为，不改代码。

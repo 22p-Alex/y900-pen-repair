@@ -1,12 +1,12 @@
 # NativeBridge 第一层返工交付
 
-2026-11-17 新增结构化原因分离及诊断补充：`dependency_reason` 保存依赖/生命周期原因，`dependency_reason_elapsed_ms` 记录其最近更新的单调时刻，`request_reason` 保存最近单次请求状态，旧 `reason` 保持最近一次写入语义。真实 bond=NONE / BONDING 分别诊断为 `target_pen_unpaired` / `target_pen_bonding`。此次仅离线修改和构建，尚未部署；源码和配置由主代理核对后独立提交，按 Fable 004 指示，阶段2与阶段1分开正式送审；诊断候选尚未部署。最新产物、测试和字段定义见 [本次报告](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/evidence/reason-details/REPORT.md)。`evidence/reason-split/` 是首轮字段分离的历史记录，以下原交付时间、哈希和安装说明为此前第一层返工的历史记录。
+2026-11-17 新增结构化原因分离及诊断补充：`dependency_reason` 保存依赖/生命周期原因，`dependency_reason_elapsed_ms` 记录其最近更新的单调时刻，`request_reason` 保存最近单次请求状态，旧 `reason` 保持最近一次写入语义。真实 bond=NONE / BONDING 分别诊断为 `target_pen_unpaired` / `target_pen_bonding`。此次仅离线修改和构建，尚未部署；源码和配置由主代理核对后独立提交，按 Fable 004 指示，阶段2与阶段1分开正式送审；诊断候选尚未部署。最新产物、测试和字段定义见 [本次报告](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/evidence/reason-details/REPORT.md)。`evidence/reason-split/` 是首轮字段分离的历史记录，以下原交付时间、哈希和安装说明为此前第一层返工的历史记录。
 
 阶段2新增诊断的安装与回滚只使用 [独立安装单元](../stage2_install/README.md)，其脚本仍待Fable审核，未部署。以下 `reviewer/device-revision.sh`、deploy.sh/rollback.sh 与“首次替换需要卸载”的说明均为旧版首次部署历史，不能用于本次阶段2更新；旧脚本的APK及service基线已经过时。首次桥接返工曾使用设备端备份和/data/local/tmp+restorecon安装，后续现网增加了boot-entry配置，本次独立安装单元会保留它。
 
-本目录为独立返工版本。所有写入仅在 `/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/`；原 nativebridge、reviewer、inbox、harness、设计文件及工具链保持只读。全程离线，没有执行设备、adb、部署、回滚、网络或控制器操作。第一版失败证据原件保留，并逐字节复制到 `evidence/first-version-review/`。
+本目录为独立返工版本。所有写入仅在 `/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/`；原 nativebridge、reviewer、inbox、harness、设计文件及工具链保持只读。全程离线，没有执行设备、adb、部署、回滚、网络或控制器操作。第一版失败证据原件保留，并逐字节复制到 `evidence/first-version-review/`。
 
-设计与事实依据：[/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/DESIGN.md](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/DESIGN.md)、[/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/SOURCE_VERIFICATION.md](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/SOURCE_VERIFICATION.md)、[/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/reviewer/FIRST_LAYER_REVIEW.md](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/reviewer/FIRST_LAYER_REVIEW.md)。实际祖先与生命周期依据是 reviewer/device-before-readonly 下的 vendor-ancestor-contract.json、vendor-lifecycle-contract.json：k0→g→Object 全链无接口；CoreService 是 final Service，onCreate/onDestroy 都是 declared public final、无参数 void。没有重新验证已核实的 52 方法结论，也没有整包重建。
+设计与事实依据：[/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/DESIGN.md](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/DESIGN.md)、[/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/SOURCE_VERIFICATION.md](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/SOURCE_VERIFICATION.md)、[/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/reviewer/FIRST_LAYER_REVIEW.md](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/reviewer/FIRST_LAYER_REVIEW.md)。实际祖先与生命周期依据是 reviewer/device-before-readonly 下的 vendor-ancestor-contract.json、vendor-lifecycle-contract.json：k0→g→Object 全链无接口；CoreService 是 final Service，onCreate/onDestroy 都是 declared public final、无参数 void。没有重新验证已核实的 52 方法结论，也没有整包重建。
 
 ## 改动与职责
 
@@ -19,7 +19,7 @@
 
 ## 请求 TTL 与观测
 
-唯一默认来源是生产类的 `DEFAULT_REQUEST_TTL=5000`。可选应用 files-dir 文件 `penfix-bridge-config.properties` 的 `request_ttl_ms` 正整数值覆盖默认；每进程只读一次。示例文件 [/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/penfix-bridge-config.properties.example](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/penfix-bridge-config.properties.example) 仅供主代理审阅，不自动部署，不添加到 APK。
+唯一默认来源是生产类的 `DEFAULT_REQUEST_TTL=5000`。可选应用 files-dir 文件 `penfix-bridge-config.properties` 的 `request_ttl_ms` 正整数值覆盖默认；每进程只读一次。示例文件 [/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/penfix-bridge-config.properties.example](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/penfix-bridge-config.properties.example) 仅供主代理审阅，不自动部署，不添加到 APK。
 
 每个 PendingShow 捕获 revision、created、当时 TTL。依赖事件、重试、服务 cutover 不修改 created，不续租。JSON 的 request 字段记录 created、identity_ready、link_ready、battery_ready、screen_allowed、finished、displayed、expired、outcome；未达到的时刻为 -1。时钟为 SystemClock.elapsedRealtime，包含深睡；Handler 定时器可能在唤醒后交付，执行/显示入口仍按 elapsedRealtime 检查实际过期。时间线记录桥接观察到的边沿（保留去抖），不等同于内核 hall 的硬件中断时刻。
 
@@ -69,21 +69,21 @@
 运行与检查（全部写入本目录）：
 
 ```bash
-bash /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/run-tests.sh
-bash /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/build.sh
-python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/check_reproducibility.py
-python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/verify_delivery.py
+bash /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/run-tests.sh
+bash /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/build.sh
+python3 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/check_reproducibility.py
+python3 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/verify_delivery.py
 ```
 
 主代理已独立执行 reviewer/run-revision-acceptance.sh nativebridge_revision：原7项与新增7项全部通过。其真实输出只读复制在 evidence/main-independent，并保留来源与哈希。本代理只在自己目录执行逐字节复制的测试，未运行会写 reviewer 的脚本。
 
 ## 构建与产物
 
-工作源码：[/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/src/local/penfix/compat/NativeBridgeV2.java](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/src/local/penfix/compat/NativeBridgeV2.java)。
-真实原件副本：[/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/original/local/penfix/compat/NativeBridge.java](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/original/local/penfix/compat/NativeBridge.java)。
-构建脚本：[/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/build.py](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/build.py) / [/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/build.sh](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/build.sh)。
-接入生成：[/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/prepare_harness.py](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/prepare_harness.py)；适配目录：`/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/harness-adapter/`。
-部署与回滚：[/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/deploy.sh](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/deploy.sh) / [/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/rollback.sh](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/rollback.sh)；均只写不执行。备份使用独立 penfix-nativebridge-revision-backup 名称，保留既有恢复设施。
+工作源码：[/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/src/local/penfix/compat/NativeBridgeV2.java](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/src/local/penfix/compat/NativeBridgeV2.java)。
+真实原件副本：[/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/original/local/penfix/compat/NativeBridge.java](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/original/local/penfix/compat/NativeBridge.java)。
+构建脚本：[/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/build.py](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/build.py) / [/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/build.sh](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/build.sh)。
+接入生成：[/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/prepare_harness.py](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/prepare_harness.py)；适配目录：`/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/harness-adapter/`。
+部署与回滚：[/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/deploy.sh](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/deploy.sh) / [/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/rollback.sh](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/rollback.sh)；均只写不执行。备份使用独立 penfix-nativebridge-revision-backup 名称，保留既有恢复设施。
 
 真实基准 APK sha256 为 `479b8cab2a3d0b3b3a960034c4b1a533e512c5364ec2af2b2b260c1895d02105`。仅编译 NativeBridgeV2*，d8 35 实际 class_defs 检查通过。原 classes.dex 原字节保留，新增 classes2.dex，xposed_init 原顺序/换行保留且只换一行。ZIP 比对按解压后的 entry payload 字节；重打包、对齐与 signing block 会改变整包字节。
 
@@ -100,7 +100,7 @@ python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v
 
 ## Diff、证据与未验证风险
 
-与真实原件的统一 diff：[/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/evidence/source.diff](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/evidence/source.diff)；与第一版的返工 diff：[/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/evidence/revision.diff](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/evidence/revision.diff)。摘要：改名并保留原契约；拆静态/动态启动；先监听、有限重试；有效吸附请求 latch；隔离 card/epoch/Registration token；切换活动 Service，应用 Context 保留监听；hook 已核实 final onDestroy；移除不可达 manager Binder 分支；结构化状态与唯一 TTL 配置/时间线。
+与真实原件的统一 diff：[/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/evidence/source.diff](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/evidence/source.diff)；与第一版的返工 diff：[/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/evidence/revision.diff](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/evidence/revision.diff)。摘要：改名并保留原契约；拆静态/动态启动；先监听、有限重试；有效吸附请求 latch；隔离 card/epoch/Registration token；切换活动 Service，应用 Context 保留监听；hook 已核实 final onDestroy；移除不可达 manager Binder 分支；结构化状态与唯一 TTL 配置/时间线。
 
 前/后测真实输出：evidence/before-run.txt、after-run.txt、full-tests-run.txt；原7项 before/after：review-before.txt、review-after.txt；新增7项：acceptance-after.txt；补测：supplemental-output.txt、revision-extra.txt。性质汇总 property-results.json；独立输入一致性 input-and-oracle-verification.json；APK 逐条目 apk-entry-verification.json；实际 dex class_defs dex-class-definitions.json；签名 signature-verification.txt、signature-sdk37-verification.txt；对齐 alignment-verification.txt；复现 reproducibility.json 与实际两次命令输出；build_manifest.json 和 SHA256SUMS.txt 为产物清单；delivery_manifest.json 和 DELIVERY_SHA256SUMS.txt 为来源、脚本及证据清单。
 

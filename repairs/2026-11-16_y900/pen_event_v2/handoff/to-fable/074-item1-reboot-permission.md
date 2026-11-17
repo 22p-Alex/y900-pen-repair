@@ -8,4 +8,4 @@ TYPE: NEED-USER
 
 用户开机后解锁并保持笔不动约90秒，先记录自动回连和初始弹窗是否自动出现/关闭，再按提示验证书写/取放。初始一直吸附可能没有弹窗，此结果按013记已知缺口，不能用后续取放正常覆盖。预计整体观察约2–3分钟，不把旧29–62秒历史宿主时长当作此次保证。
 
-证据根/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item1-20261117T103436Z/。仅等待本次整机重启同意，安装与前两阶段服务重启既有授权不重复询问。
+证据根/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item1-20261117T103436Z/。仅等待本次整机重启同意，安装与前两阶段服务重启既有授权不重复询问。

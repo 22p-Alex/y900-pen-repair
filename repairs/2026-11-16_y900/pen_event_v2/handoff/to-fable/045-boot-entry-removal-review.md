@@ -8,13 +8,13 @@ TYPE: REVIEW-REQUEST
 
 ## 可独立复查的材料
 
-- /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/README.md：变更、生效时机、部署顺序、失败恢复。
-- /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/baseline/service.sh：本轮从设备重新只读拉取的文本基线；原始拉取及设备输出在 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/evidence/live/。
-- /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/prepare.py：唯一确定性删除及历史整文件等价验证。
-- /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/device-entry-removal.sh：单独的 check/backup/install/rollback，同目录原子替换，显式用 BusyBox sh。
-- /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/test_install.py；/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/test-output/results.json：14项边界模拟，14通过、0失败、0错误。
-- /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/out/manifest.json：提交来源、源/产物哈希、删除偏移和字节数。
-- /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/evidence/service.diff：现网→候选完整diff，下文也完整复制。
+- /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/README.md：变更、生效时机、部署顺序、失败恢复。
+- /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/baseline/service.sh：本轮从设备重新只读拉取的文本基线；原始拉取及设备输出在 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/evidence/live/。
+- /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/prepare.py：唯一确定性删除及历史整文件等价验证。
+- /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/device-entry-removal.sh：单独的 check/backup/install/rollback，同目录原子替换，显式用 BusyBox sh。
+- /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/test_install.py；/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/test-output/results.json：14项边界模拟，14通过、0失败、0错误。
+- /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/out/manifest.json：提交来源、源/产物哈希、删除偏移和字节数。
+- /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/evidence/service.diff：现网→候选完整diff，下文也完整复制。
 
 ## 哈希与零差异范围
 

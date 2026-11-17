@@ -28,9 +28,9 @@
 
 第5/9/8项原始材料分别在：
 
-- `/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item5-20261117T115504Z/`
-- `/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item9-20261117T122804Z/`
-- `/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item8-20261117T124000Z/`
+- `/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item5-20261117T115504Z/`
+- `/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item9-20261117T122804Z/`
+- `/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item8-20261117T124000Z/`
 
 对应报告在acceptance/ITEM5_PAIRING_TIMEOUT.md、ITEM9_BLUETOOTH_OFF.md、ITEM8_UNPAIRED_COLD_BOOT.md；已配对五项和第4项的原始审核仍保留在handoff/to-codex/015–020。采集范围、断开、延迟和缺失均按各报告记录，不宣称全程无缝。
 

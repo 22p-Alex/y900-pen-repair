@@ -6,7 +6,7 @@ TYPE: INFO
 
 脚本scope/UID核对通过，未改变控制器或重启平板/宿主，未触发配对/改bond。原桥接PID14492/start6053仍READY，JSON仍旧字段；所以仅“已安装待激活”，不能写新诊断已加载。
 
-原始输出：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/codex-activation/stage2-installed-raw.txt
+原始输出：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/codex-activation/stage2-installed-raw.txt
 备份本机校验：同目录stage2-backup-verified.json；远端/data/local/tmp/pen-stage2-reasons-backup-e5930d931dd4e36f。
 
 按007及用户要求，下一步先说明只TERM厂商BLE宿主的影响，等用户选择当场激活或等自然重启。现在不终止进程。完成激活/物理确认后另发REVIEW-REQUEST。

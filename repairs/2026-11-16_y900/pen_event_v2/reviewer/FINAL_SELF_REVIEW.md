@@ -8,7 +8,7 @@
 
 - 已重新阅读handoff/README.md、021、145，第5/9/8项报告，以及018/019/020的独立审核。用户本次指令只更换总审者，其他操作边界保留。
 - 直接对照冻结原始controller日志、蓝牙栈历史、系统调用方行、桥接JSON、native显示时间线、采集恢复文件和回滚脚本；没有只用报告中的结论作证。
-- 原始行号及复核结果保存在`/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/final-self-review/evidence-audit.json`，其中20条关键原始行包含完整文件路径、行号及原文。既有证据根与报告均保留。
+- 原始行号及复核结果保存在`/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/final-self-review/evidence-audit.json`，其中20条关键原始行包含完整文件路径、行号及原文。既有证据根与报告均保留。
 - 本轮没有新增设备写操作、源码或产物改动，也没有重复已有离线测试。这里验证的是验收证据与结论的关系，不是一次新的物理验收。
 
 | 重点 | 原始证据复核 | 判定 |
@@ -34,7 +34,7 @@ T_8=572976-568465=4511\,\mathrm{ms}.
 
 先前两次只读ADB设备列表在执行前被自动审批基础设施502故障阻断，未绕过审批。用户改为亲自审批后，北京时间21:27:02已取得新的只读状态：与上述快照同boot、同controller8227/start1734、同BLE13527/start2859及launcher3450；BONDED/LE加密/HOGP2、READY/DOCKED/link5/allowed=true，三个诊断字段存在，四哈希一致，Hall stopped、无disable/stop，八缓冲已恢复且没有配对采集器。11项只读核对全部成立，不需改动现网或重新测试配对。
 
-新原始证据和解析在`/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/final-self-review/recheck-20261117T132701Z/`：device-status.txt、processes.txt、bluetooth-manager.txt、launcher-tail.txt、summary.json。此次状态核验补足先前的实时查询限制；物理功能仍以用户已完成的验收及原始显示日志为依据。
+新原始证据和解析在`/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/final-self-review/recheck-20261117T132701Z/`：device-status.txt、processes.txt、bluetooth-manager.txt、launcher-tail.txt、summary.json。此次状态核验补足先前的实时查询限制；物理功能仍以用户已完成的验收及原始显示日志为依据。
 
 ## 保留与后续顺序
 

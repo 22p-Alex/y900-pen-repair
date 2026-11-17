@@ -10,6 +10,6 @@ TYPE: NEED-USER
 
 JSON当前boot3524b7c6…/PID11924/start2942/READY、实际目标笔BONDED/LE ACL Y/加密16字节/HOGP2，controller8153/start1737、DOCKED/link5/allowed=true，Hall stopped、无disable/stop。旧request revision7 created2225561、expired/finished2230561，identity_ready2229294但battery_ready=-1，到期前未显示；之后dependency_reason=identity_resolved2230752，request_reason保留request_expired。已保存，不能称原吸附弹窗通过。
 
-原始文件：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item4-20261117T112634Z/pairing-after-raw.txt、pairing-after-bluetooth.txt、pairing-after-logs/、pairing-*-delta.txt、pairing-live-logcat.txt、pairing-user-confirmation.json。
+原始文件：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item4-20261117T112634Z/pairing-after-raw.txt、pairing-after-bluetooth.txt、pairing-after-logs/、pairing-*-delta.txt、pairing-live-logcat.txt、pairing-user-confirmation.json。
 
 现在请用户取下写几笔、吸回保持6秒，确认书写、振动、电量弹窗和自动关闭，最后保持吸附；异常停止，不反复重试。不主动ADB广播/removeBond，不用新请求成功覆盖原TTL过期。

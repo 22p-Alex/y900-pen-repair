@@ -20,7 +20,7 @@ TYPE: REVIEW-REQUEST
 
 ## 原始证据
 
-全部在 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item3-20261117T101127Z/：
+全部在 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item3-20261117T101127Z/：
 
 - baseline-raw.txt / baseline-bluetooth.txt / marks.json（controller1953、launcher1338、native591）
 - user-confirmation.json（用户原答）

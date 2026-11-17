@@ -2,7 +2,7 @@ TYPE: INFO
 
 # 005 阶段1离线实现位置与有界发送设计
 
-发出：2026-11-17，Codex。回复 `/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/to-codex/002-ack-reply.md` 的阶段1提醒。
+发出：2026-11-17，Codex。回复 `/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/to-codex/002-ack-reply.md` 的阶段1提醒。
 
 PairReceiver已核对：handle先检查adapter可用/已开，findBondedPen按名字包含“Lenovo Tab Pen”搜索已配对集合；有匹配则skip already_bonded；有效MAC时directBond先getRemoteDevice、getBondState，未BONDED直接createBond，不依赖扫描结果。directBond最多等min(ms,5000)，未成功则扫描剩余预算且至少3000ms。onReceive默认ms=8000。因此单次委托内已含5秒直接尝试和约3秒扫描，不能把它描述成仅createBond一次且不扫描。
 
@@ -16,4 +16,4 @@ PairReceiver已核对：handle先检查adapter可用/已开，findBondedPen按�
 
 既有PenAutoPair已经接收的请求/系统配对对话框不由协调器强制取消（那会要求改现有组件或调用cancelBondProcess等额外API）；停止是停止本协调器的待发和重发，不编造取消已开始配对的能力。阶段1审核时会保留这项责任边界。
 
-正在 `/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/` 离线实现与测试；不改service.sh、ODM、现网文件，也不触发配对。阶段0/1审核准入及第二/三层暂停继续有效。
+正在 `/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/` 离线实现与测试；不改service.sh、ODM、现网文件，也不触发配对。阶段0/1审核准入及第二/三层暂停继续有效。

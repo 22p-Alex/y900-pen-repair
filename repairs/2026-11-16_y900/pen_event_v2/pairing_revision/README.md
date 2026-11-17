@@ -58,8 +58,8 @@ Controller.active 来自启动命令的 active/observe 参数；observe 模式�
 ## 构建、审核与验收
 
 ```sh
-bash /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/run-tests.sh
-python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/build.py
+bash /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/run-tests.sh
+python3 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/build.py
 ```
 
 build.py校验原controller SHA256 071801d451db85347f0457139940ea6e92fae6e38f84a63d9918c4cd5c1bc68d；137原类往返逐字一致。候选仍只改 ControllerDaemon.run 与 charge回调两方法；其他136类、其他原方法/字段/注解不变。新增类仅 pairing 命名空间，不含 receiver注册或禁止蓝牙API。每次重建同步 evidence/controller-injection.diff 和 build-manifest.json，产物、缓存、密钥不提交。最终host结果见 test-runtime/TEST_REPORT.md；它证明真实类事件/检查契约，不能证明硬件连接或实机功耗。

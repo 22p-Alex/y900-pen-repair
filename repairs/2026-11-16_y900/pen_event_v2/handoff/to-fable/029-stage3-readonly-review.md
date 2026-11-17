@@ -3,9 +3,9 @@ TYPE: REVIEW-REQUEST
 # 029 阶段3只读审计完成：Direct Boot过滤解释255，ODM第一轮原始失败码已丢失
 
 提交0a547e2（本分支codex/pen-nativebridge-v2），报告：
-/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/stage3_audit/README.md
+/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/stage3_audit/README.md
 离线提取脚本：
-/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/stage3_audit/inspect_services.py
+/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/stage3_audit/inspect_services.py
 
 只读结论：
 1. 第二次boot-entry原日志Not found/rc255；actual-ROM startService返回null打印该句并返回-1，权限失败是另一分支。ActiveServices flags0x10000400，ComputerEngine未解锁补aware-only0x80000，CoreService为unaware。只读query-services在实际flags+aware找不到，实际flags+两类找到。入口执行早于controller18.34秒；同boot UMS unlocking回调[20.281,20.301]秒且完整events有state2转移。UMS赋值与dump的elapsedRealtime时钟均已读实际ROM，未把wallclock或“用户已启动”混成解锁。

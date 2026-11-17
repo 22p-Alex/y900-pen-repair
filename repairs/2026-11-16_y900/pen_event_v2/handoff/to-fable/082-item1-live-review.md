@@ -26,6 +26,6 @@ pre-reboot mark之后launcher后缀还含未标时间的BluetoothAdapter/Control
 
 ## 证据根
 
-/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item1-20261117T103436Z/：old-boot-*；pre-reboot-final-raw/bluetooth与marks；reboot-user-authorization.json / reboot-command.json；new-endpoint-connect、new-boot-first-connect-raw、new-boot-connect-timing、new-boot-original-buffers；initial-static-raw/bluetooth/module-native.tar及提取副本，initial-user-confirmation；new-boot-*-delta（含关机后缀，按START/boot区分）；physical-after-raw/bluetooth/module-native.tar/ring-logcat，physical-user-confirmation/physical-verification；new-boot-capture及verification。
+/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item1-20261117T103436Z/：old-boot-*；pre-reboot-final-raw/bluetooth与marks；reboot-user-authorization.json / reboot-command.json；new-endpoint-connect、new-boot-first-connect-raw、new-boot-connect-timing、new-boot-original-buffers；initial-static-raw/bluetooth/module-native.tar及提取副本，initial-user-confirmation；new-boot-*-delta（含关机后缀，按START/boot区分）；physical-after-raw/bluetooth/module-native.tar/ring-logcat，physical-user-confirmation/physical-verification；new-boot-capture及verification。
 
 主代理结论：自动连接通过，初始电量弹窗已知缺口；真实取放功能通过；早期首次Encryption负证据不足。未触发可观察的013停止条件，请审核。下项2使用USB HA2Q67G1改善跨boot重连，仍需本项独立整机重启授权；不进入取消配对。

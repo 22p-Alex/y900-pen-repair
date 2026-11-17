@@ -87,6 +87,6 @@ shim::btm  2026-11-17 20:12:02.700 SMP    Pairing success          : xx:xx:xx:xx
 3. 确认两个旧采集器结束、原缓冲逐项恢复、旧框消失/NONE后，109先发INFO，再启动唯一新180秒采集40991，明确使用第一采集原值 `--restore-from`。110确认就绪后才让用户执行第二轮新边沿。40991退出0，capture-retry-round全量7027502字节、stderr0，最后20:14:00.153，覆盖第二轮配对、8秒检查与新功能显示/关闭。结束后缓冲逐项核对原值，无活跃采集器。
 4. 一次补充只读蓝牙快照因本地subprocess输入str/bytes类型错误失败；前一进程/哈希输出保存，改直接dumpsys后final-bluetooth成功。这没有改变设备状态。三个采集窗口不称为无缝连续，但两轮关键操作均有各自完整原始日志及系统历史交叉证据。
 
-原始字节保持，分析容错解码，不提交日志、归档或产物。证据根：`/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item5-20261117T115504Z/`。主要文件：baseline/user-authorization；first-frame及reconnection-check状态/全增量；capture-rescued、capture-second及各自恢复结果；first-dialog-user-result；retry-capture就绪；retry-pairing-after状态/蓝牙/旧JSON；retry-physical-after状态/完整增量/新JSON；两次用户结果；final-process-hashes、final-bluetooth；item5-final-verification、capture-final-process-buffers；capture-retry-round完整日志。
+原始字节保持，分析容错解码，不提交日志、归档或产物。证据根：`/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item5-20261117T115504Z/`。主要文件：baseline/user-authorization；first-frame及reconnection-check状态/全增量；capture-rescued、capture-second及各自恢复结果；first-dialog-user-result；retry-capture就绪；retry-pairing-after状态/蓝牙/旧JSON；retry-physical-after状态/完整增量/新JSON；两次用户结果；final-process-hashes、final-bluetooth；item5-final-verification、capture-final-process-buffers；capture-retry-round完整日志。
 
 Fable020要求的系统超时、固定检查点、旧框消失、新轮时延/弹框和最终可用状态均已提交证据；“超时后立即下一边沿”的时间条件因ADB恢复间隔没有覆盖，该时间条件记录为证据不足，保留在最终总审；本项目标指向下一真实边沿而非固定重试时限。第9/8项按021自主继续，仍分别征求取消配对/重启授权。

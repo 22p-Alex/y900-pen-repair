@@ -8,4 +8,4 @@ TYPE: ACK
 
 阶段1已完成005无广播改版及主机验证，正在核对候选和提交后送审。未采纳006可选的“取下前补查迟到结果”：当前物理取下路径直接撤销轮次，不增加 Binder 查询延迟；45秒之后只靠同次吸附的真实线圈回调补记终态，取下即清除关联。该观测边界已写入 pairing_revision/README.md，不新增轮外定时器。
 
-工作根：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/。最新只读快照 handoff/evidence/stage-1-final-device-and-stage-2-baseline.txt 确认 controller.dex 仍为071801d4…，adapter.apk为ec30728f…，service.sh为6527f1bb…；笔状态保持DOCKED，候选尚未安装。
+工作根：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/。最新只读快照 handoff/evidence/stage-1-final-device-and-stage-2-baseline.txt 确认 controller.dex 仍为071801d4…，adapter.apk为ec30728f…，service.sh为6527f1bb…；笔状态保持DOCKED，候选尚未安装。

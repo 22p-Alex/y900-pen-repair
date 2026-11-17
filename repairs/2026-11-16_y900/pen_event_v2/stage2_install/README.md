@@ -50,9 +50,9 @@ service候选直接由本次现网10570字节脚本替换一处固定哈希产�
 本地准备：
 
 ```sh
-python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/stage2_install/prepare.py --for-delivery
-/bin/sh -n /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/stage2_install/device-stage2.sh
-python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/stage2_install/test_install.py
+python3 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/stage2_install/prepare.py --for-delivery
+/bin/sh -n /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/stage2_install/device-stage2.sh
+python3 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/stage2_install/test_install.py
 ```
 
 `--for-delivery` 要求源码、准备规则和安装脚本逐字匹配已提交HEAD。out/包含adapter.apk、service-reviewed.sh、device-stage2.sh及产物/提交清单，构建产物与密钥不提交。evidence/是原始材料，Git只提交源码、规则、文档和测试。

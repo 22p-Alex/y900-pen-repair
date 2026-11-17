@@ -39,9 +39,9 @@ proc核对13566为com.oplus.wirelesssettings，16783为com.futureharmony.penauto
 
 ## 原始证据与限度
 
-正式报告：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/acceptance/ITEM4_REPAIRING.md。
+正式报告：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/acceptance/ITEM4_REPAIRING.md。
 
-证据根：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item4-20261117T112634Z/。capture/及verification（180秒完整7,200,468字节rc0/stderr空/缓冲恢复一致）；baseline/授权/ready；pairing-after-raw、bluetooth、旧JSON及日志/增量、pairing-live-logcat；bond-api-callers-raw；physical-after-raw/bluetooth/module-native.tar及提取日志/ring-logcat、final-*-delta、physical-verification、两次用户确认JSON。
+证据根：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item4-20261117T112634Z/。capture/及verification（180秒完整7,200,468字节rc0/stderr空/缓冲恢复一致）；baseline/授权/ready；pairing-after-raw、bluetooth、旧JSON及日志/增量、pairing-live-logcat；bond-api-callers-raw；physical-after-raw/bluetooth/module-native.tar及提取日志/ring-logcat、final-*-delta、physical-verification、两次用户确认JSON。
 
 新功能取放晚于全量窗口最后19:30:04.401，完整模块/native和环形补存覆盖功能，不称全量连续。首次stdin归档读取超时经直接tar读取恢复，102如实记录；采集本身正常，未操作设备恢复/重启。原始字节保留。
 

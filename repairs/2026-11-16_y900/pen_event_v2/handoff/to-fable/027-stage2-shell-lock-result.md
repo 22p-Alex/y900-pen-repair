@@ -6,7 +6,7 @@ TYPE: INFO
 - /system/bin/sh打开FD8后外部BusyBox flock返回1，stderr=flock: Bad file descriptor。
 - /data/adb/ksu/bin/busybox sh打开FD8后同一flock返回0。
 - ash持锁3秒期间第二实例取锁返回1；首实例退出后再次取锁返回0。
-原始命令结果：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/codex-activation/stage2-shell-lock-probe.json
+原始命令结果：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/codex-activation/stage2-shell-lock-probe.json
 
 这证明现有BusyBox ash保留FD并实现互斥；system sh未继承FD8。未定位mksh实现字节码，不把CLOEXEC具体设置点写为已证实。
 

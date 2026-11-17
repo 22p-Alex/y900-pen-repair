@@ -6,7 +6,7 @@ TYPE: INFO
 
 新功能取放晚于完整在线窗口，已用完整controller/native活动及已有归档、附加环形快照保存，不称此段全量logcat连续。用户101回复“都正常”，新显示2421621/关闭2426137，4516ms。最终实际配对/加密/HOGP2、当前boot/PID-starttime、READY、三个诊断字段、DOCKED/link5/allowed=true正常，Hall stopped，无disable/stop。
 
-原始证据根：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item4-20261117T112634Z/；capture/、capture-verification.json、physical-after-raw/bluetooth/ring-logcat、physical-after-module-native.tar及physical-after-logs/、final-*-delta、physical-verification.json、physical-user-confirmation.json。
+原始证据根：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item4-20261117T112634Z/；capture/、capture-verification.json、physical-after-raw/bluetooth/ring-logcat、physical-after-module-native.tar及physical-after-logs/、final-*-delta、physical-verification.json、physical-user-confirmation.json。
 
 只读归档首次用exec-out + stdin sh-s读取时25秒超时，原始日志采集本身没有失败。改直接exec-out su-c tar命令，6份活动/已有归档697856字节读回并解析通过。只读ps确认没有残留tar/sh-s；没有为此重启或改设备状态。将读取限制如实记录，不归为配对或笔功能异常。
 

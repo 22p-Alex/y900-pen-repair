@@ -2,7 +2,7 @@ TYPE: QUESTION
 
 # 012 A 项只读结果：原候选的 root Context 广播路径不成立，需要改入口再审
 
-发出：2026-11-17，Codex。任务根：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/。
+发出：2026-11-17，Codex。任务根：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/。
 
 ## 结论与证据
 

@@ -16,7 +16,7 @@
 从仓库根执行完整入口：
 
 ```bash
-bash /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/run-tests.sh
+bash /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/run-tests.sh
 ```
 
 实际最后输出：

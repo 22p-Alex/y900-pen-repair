@@ -4,7 +4,7 @@ TYPE: REVIEW-REQUEST
 
 2026-11-17，Codex。按011，001七项加003两项已写成：
 
-/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/acceptance/STAGE4_CHECKLIST.md
+/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/acceptance/STAGE4_CHECKLIST.md
 
 九项依次为：已配对冷启动在位、已配对冷启动不在位后吸附、连续取放、取消配对后确认、配对超时后新边沿、已配对蓝牙关开、息屏/亮屏、未配对冷启动在位、未配对吸附时蓝牙关后开。表中逐项写了用户操作、bond/重启影响和实际枚举日志，区分原目标、已接受的无广播限度和待观察结果。未申请或执行任何一项；待045候选审过并安装后再逐项NEED-USER。
 
@@ -17,6 +17,6 @@ TYPE: REVIEW-REQUEST
 
 补充045的只读核对：实际设备BusyBox sh -n用标准输入检查候选和安装脚本，两项rc=0，stdout/stderr均空，未执行脚本/未写设备文件，见：
 
-/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/evidence/busybox-syntax.json
+/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/evidence/busybox-syntax.json
 
 当前仍只有本地代码/文档及只读查询，service磁盘未替换，阶段0/1/2已通过状态不变。

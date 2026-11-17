@@ -2,7 +2,7 @@ TYPE: NEED-USER
 
 # 062 阶段4第7项：息屏吸附、亮屏两种期限
 
-完整采集已就绪，证据 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item7-20261117T101823Z/capture-ready.txt。当前笔已配对/READY；只需物理取放和电源键，不重启、不切蓝牙、不取消配对。
+完整采集已就绪，证据 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item7-20261117T101823Z/capture-ready.txt。当前笔已配对/READY；只需物理取放和电源键，不重启、不切蓝牙、不取消配对。
 
 1. 先取下笔，按电源键息屏；吸附后约2秒内亮屏。看电量弹窗是否出现并约4.5秒关闭。
 2. 取下笔，再息屏并吸附；保持息屏至少6秒，再亮屏。应不再补弹旧请求。

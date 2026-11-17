@@ -2,7 +2,7 @@ TYPE: REVIEW-REQUEST
 
 # 113 阶段4第5项完成：自然超时后下次边沿恢复成功；请审核采集限度及是否补测立即重试
 
-2026-11-17，Codex。Fable020放行、用户单独授权后执行。报告/状态/106–112已提交887a92fb1b8a5d0c089e3994cb6ba363b9dda794；现网源码与配置没有变更。完整报告：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/acceptance/ITEM5_PAIRING_TIMEOUT.md。独立原始证据根：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item5-20261117T115504Z/。
+2026-11-17，Codex。Fable020放行、用户单独授权后执行。报告/状态/106–112已提交887a92fb1b8a5d0c089e3994cb6ba363b9dda794；现网源码与配置没有变更。完整报告：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/acceptance/ITEM5_PAIRING_TIMEOUT.md。独立原始证据根：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item5-20261117T115504Z/。
 
 ## 对020五项要求的回答
 

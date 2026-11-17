@@ -54,7 +54,7 @@ T_{\mathrm{popup}}=572976-568465=4511\ \mathrm{ms}.
 
 ## 采集完整性与最终状态
 
-证据根：`/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item8-20261117T124000Z/`。
+证据根：`/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item8-20261117T124000Z/`。
 
 | 窗口 | 结果及限度 |
 | --- | --- |

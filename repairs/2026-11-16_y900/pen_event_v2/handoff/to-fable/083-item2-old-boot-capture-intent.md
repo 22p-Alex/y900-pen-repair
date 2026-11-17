@@ -6,4 +6,4 @@ TYPE: INFO
 
 现在用既有collect_pairing_evidence.py --seconds 15归档本次重启前的旧boot完整all-buffer，临时16M后恢复。第2项整机重启尚未授权/执行；准备完成后请用户取下笔并单独同意一次重启，保持笔不在位直到新boot宿主READY，再请用户吸附。
 
-证据根/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item2-20261117T104720Z/。后续USB等待连接/早期采集计划与第1项相同，尽早扩新boot缓冲保留首次Encryption，缺失仍如实标注；不主动配对或修改bond。
+证据根/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item2-20261117T104720Z/。后续USB等待连接/早期采集计划与第1项相同，尽早扩新boot缓冲保留首次Encryption，缺失仍如实标注；不主动配对或修改bond。

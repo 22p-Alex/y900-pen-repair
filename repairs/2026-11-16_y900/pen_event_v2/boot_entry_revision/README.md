@@ -6,10 +6,10 @@
 
 ## 输入和产物
 
-唯一基准：`/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/out/service-v2.sh`。
+唯一基准：`/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/out/service-v2.sh`。
 
 - 基准 SHA-256：`53296adaeb1b725a9ef7265bf99db1b6ad56b0016cf1010a098d2e251fa3c455`。
-- 目标：`/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_revision/out/service-boot-entry.sh`。
+- 目标：`/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_revision/out/service-boot-entry.sh`。
 - 目标 SHA-256：`6527f1bb83076b1c778ab50a099d2e2d4804d246561e0d7c54716fed0e12db56`。
 
 `build_patch.py` 先校验基准内容与相邻 manifest.env 的 NEW_SERVICE_SHA256，拒绝不符输入或重复入口。只有一个明确插入区段，位于 Vector enable/scope 和完整 enable flag 循环之后、child/recovery 初始化及 Controller 启动循环之前。以字节拼接完成，原脚本的换行、内容和顺序完全保留。精确 diff 是 `evidence/service.diff`；插入偏移、长度和哈希在 build_manifest.json。生成 `out/manifest.env` 仅含 BASE_SERVICE_SHA256 与 NEW_SERVICE_SHA256，供主代理独立局部更新/回滚读取，无秘密。
@@ -35,8 +35,8 @@ BLOCK 使用 raw bytes literal，使生成脚本三个 printf 格式都明确只
 运行（写入只在本目录）：
 
 ```bash
-python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_revision/build_patch.py
-python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_revision/verify_patch.py
+python3 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_revision/build_patch.py
+python3 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_revision/verify_patch.py
 ```
 
 验证器不执行完整 launcher。只抽取新插入区段，将 `/system/bin/am` 的可执行路径换成本地 mock，其余参数、重定向和判断保持原样。

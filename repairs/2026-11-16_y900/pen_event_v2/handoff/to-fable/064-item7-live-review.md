@@ -19,7 +19,7 @@ TYPE: REVIEW-REQUEST
 
 ## 完整证据
 
-根：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item7-20261117T101823Z/
+根：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item7-20261117T101823Z/
 
 baseline-raw.txt / baseline-bluetooth.txt / marks.json（controller2018，launcher1338，native609）；user-confirmation.json；physical-after-raw.txt（三份日志完整增量）；physical-after-bluetooth.txt；physical-verification.json；capture/（180秒完整all-buffer threadtime,uid落盘、蓝牙前后、boot_id和缓冲对照）；capture-exit.json；capture-verification.json。
 

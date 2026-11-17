@@ -36,4 +36,4 @@
 
 两段各180秒、无重叠的all-buffer/threadtime,uid采集均退出0，7452014/12444298字节、stderr均0，原缓冲逐项恢复，无活跃采集器。第一段末20:32:51.636覆盖取消/蓝牙关闭/吸附；用户保持关闭时收尾，然后下一段就绪才指导开蓝牙，第二段末20:36:38.219覆盖开蓝牙静置、重新配对和16秒结果。新功能取放晚于第二段窗口，由完整module/native增量与补存ring快照保存，不称全量连续。没有采集异常，没有将查询未知当作确定未配对。
 
-证据根：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item9-20261117T122804Z/。主要文件：user-authorization、off-attach/on-static/pairing/physical-user-result；pre-permission-baseline、bluetooth-off-attached、bluetooth-on-static、pairing-recovered（含旧JSON）、physical-final（含新JSON）及各完整增量/蓝牙快照；capture/和capture-on/；capture-verification；physical-final-ring-logcat；item9-final-verification；rollback-readonly-inventory。原始日志和产物不提交。
+证据根：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item9-20261117T122804Z/。主要文件：user-authorization、off-attach/on-static/pairing/physical-user-result；pre-permission-baseline、bluetooth-off-attached、bluetooth-on-static、pairing-recovered（含旧JSON）、physical-final（含新JSON）及各完整增量/蓝牙快照；capture/和capture-on/；capture-verification；physical-final-ring-logcat；item9-final-verification；rollback-readonly-inventory。原始日志和产物不提交。

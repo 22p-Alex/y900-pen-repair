@@ -18,7 +18,7 @@
 
 唯一 ROM 输入为：
 
-`/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/reviewer/device-before-readonly/ipemanager-current.apk`
+`/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/reviewer/device-before-readonly/ipemanager-current.apk`
 
 | 输入 | SHA-256 |
 |---|---|
@@ -191,7 +191,7 @@ t_{\mathrm{KEY\_MISSING}} < t_{\mathrm{BLE\ start}} < t_{\mathrm{accept}} < t_{\
 可复查反汇编命令（只说明，不操作设备；输入/输出均位于临时目录）：
 
 ```sh
-/usr/bin/java -cp '/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/toolchain/smali-libs/*' org.jf.baksmali.Main d /private/tmp/pen-pairing-chain-p6pdgzv1/classes2.dex -o /private/tmp/pen-pairing-chain-p6pdgzv1/recheck-classes2-smali
+/usr/bin/java -cp '/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/toolchain/smali-libs/*' org.jf.baksmali.Main d /private/tmp/pen-pairing-chain-p6pdgzv1/classes2.dex -o /private/tmp/pen-pairing-chain-p6pdgzv1/recheck-classes2-smali
 ```
 
 ## 9. 原始 smali 证据摘录

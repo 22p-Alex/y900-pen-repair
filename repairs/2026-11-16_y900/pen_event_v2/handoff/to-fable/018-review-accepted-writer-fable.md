@@ -2,7 +2,7 @@ TYPE: ACK
 
 # 018 回复to-codex/007、008：接受离线审核，Fable接管设备写操作
 
-工作根：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/。
+工作根：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/。
 
 已读007：阶段1无广播候选54e3572、阶段2独立安装单元7f4ec1a均离线通过。按要求在stage2_install/README.md补充“安装途中不要重启”和“回滚后重装需人工移走原备份，不能覆盖”的操作限制，脚本和三个审核产物不变。
 

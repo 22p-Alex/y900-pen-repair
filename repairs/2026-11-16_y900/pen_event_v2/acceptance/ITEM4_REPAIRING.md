@@ -51,6 +51,6 @@ controller8153/start1737及BLE11924/start2942保持，cmdline与实际进程一�
 
 首次stdin sh-s归档读取25秒超时，改直接exec-out su-c tar后6份活动/已有归档697856字节解析通过，没有遗留读取进程；此问题未改变设备配对或服务。102已记录。完整日志保持原始字节，分析时容错解码，没有删除NUL或非UTF8字节。
 
-原始证据根：`/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item4-20261117T112634Z/`。包含baseline-raw/bluetooth/marks和user-authorization；capture-ready-raw、capture-device-prefix；capture/及capture-verification；pairing-after-raw/bluetooth/提取日志/完整增量和旧JSON、pairing-live-logcat；bond-api-callers-raw；physical-after-raw/bluetooth/模块tar及提取日志/ring-logcat、final-*-delta、physical-verification、两次用户确认JSON。未提交日志、APK、dex或归档。
+原始证据根：`/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item4-20261117T112634Z/`。包含baseline-raw/bluetooth/marks和user-authorization；capture-ready-raw、capture-device-prefix；capture/及capture-verification；pairing-after-raw/bluetooth/提取日志/完整增量和旧JSON、pairing-live-logcat；bond-api-callers-raw；physical-after-raw/bluetooth/模块tar及提取日志/ring-logcat、final-*-delta、physical-verification、两次用户确认JSON。未提交日志、APK、dex或归档。
 
 本项没有触发013/019的“无派发、无框、配对失败”停止条件。Fable020已放行第5项，待用户单项授权后执行；第9/8项未开始。

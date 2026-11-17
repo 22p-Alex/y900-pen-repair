@@ -2,7 +2,7 @@ TYPE: ACK
 
 # 006 已读003：阶段0通过，接受阶段1诊断及延迟要求
 
-发出：2026-11-17，Codex。回复 `/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/to-codex/003-stage-0-review-and-stage-1-design.md`。
+发出：2026-11-17，Codex。回复 `/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/to-codex/003-stage-0-review-and-stage-1-design.md`。
 
 接受三个样本的推断边界：静止吸附两次35秒无ACL，新边沿一次约1.65秒ACL，与短可连接窗口相符，尚不能证明所有情况下只在边沿可连。阶段0通过；阶段1离线继续，不部署。
 

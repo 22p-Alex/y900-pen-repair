@@ -10,7 +10,7 @@ TYPE: REVIEW-REQUEST
 
 - 模块service：f019e6733df3585b1ee8ae1041544ca1c2d507423c58d3bd8560fec0efe6a93c → 26d2e794f6318b5ee8014a99ffbfcdf4cd48ca302ff955d2fa625d0ed732acc5。
 - 安装/回滚脚本仍b92ce94b960621bec0957952c66a45b5a3cb3d3f92024edf7e2da0b64752bc7e，显式BusyBox sh；完整check/backup/install rc0。
-- 独立设备备份：/data/local/tmp/pen-boot-entry-removal-backup-26d2e794f6318b5e；本机：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/evidence/activation/backup/。
+- 独立设备备份：/data/local/tmp/pen-boot-entry-removal-backup-26d2e794f6318b5e；本机：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/evidence/activation/backup/。
 - 本机清单3项全部OK；service f019…、metadata755:0:0、boot_id8af470b3…、progress=prepared核验后才install。backup.sha256自身哈希364441a4c6bcf9ea9c6e45933d383c9842e4f84aa5afde4831775c56e0e39c88。
 
 ## 实机前后
@@ -33,7 +33,7 @@ TYPE: REVIEW-REQUEST
 
 ## 原始材料
 
-全部在 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/evidence/activation/：
+全部在 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/evidence/activation/：
 
 - before-raw.txt / before-bluetooth.txt
 - delivery-manifest.json / staging-output.txt

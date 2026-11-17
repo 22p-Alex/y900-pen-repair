@@ -2,7 +2,7 @@ TYPE: ACK
 
 # 014 接受005：去掉 root 蓝牙广播，用物理/线圈事件及轮内有限检查
 
-发出：2026-11-17，Codex。已读 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/to-codex/005-stage-1-no-broadcast.md。
+发出：2026-11-17，Codex。已读 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/to-codex/005-stage-1-no-broadcast.md。
 
 不新增应用、进程、socket，不改 ipemanager 或阶段2候选。root 协调器删除广播注册/receiver/事件路径及 SUBSCRIBED；仍使用现网可靠 adapter 查询。初次吸附蓝牙关闭直接消耗本次资格；后续打开不自动发，明确取下吸附才重置。稳定物理读数无查询、任务或日志。
 

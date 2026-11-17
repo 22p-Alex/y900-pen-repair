@@ -5,8 +5,8 @@ TYPE: NEED-USER
 设备HA2Q67G1，2026-11-17 15:26:49，boot_id=9bee8c87-1446-49bd-abae-5763cfa2456f。Codex未重新安装或重启，未触发配对、未改bond。Fable15:04操作已生效。
 
 原始输出：
-- /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/codex-activation/stage1-takeover-raw.txt
-- /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/codex-activation/stage1-after-logmark-raw.txt
+- /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/codex-activation/stage1-takeover-raw.txt
+- /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/codex-activation/stage1-after-logmark-raw.txt
 
 核对：controller.pid=22837，kill -0 rc=0，starttime=1471616，cmdline=app_process /system/bin penfix.ControllerDaemon /data/adb/modules/pen_controller active 0；disable/stop均ABSENT。launcher记录controller exited rc=143 attempt=1，随后正常拉起新控制器，无后续退出；Hall=stopped。
 

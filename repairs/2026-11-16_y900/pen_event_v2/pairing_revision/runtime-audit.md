@@ -13,7 +13,7 @@
 | /system/framework/framework.jar | SHA256 c5687ac90b362607e47959f9b7fb0d893e0fe1dcb49c258fa76cbb07ccb19b37，与已拉取原件一致 |
 | /system/framework/services.jar | SHA256 6c651be76f8b734384142db4c8db0664e082ffff02e47aa741b0e9da19965d4e，本轮只读拉取 |
 
-原始文件在 `/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/`：stage-1-a-device-startup.txt、stage-1-a-controller-readonly.txt、stage-1-a-broadcasts-readonly.txt、stage-1-a-framework-state.txt。完整反汇编在本目录 evidence/a-runtime/。当前 logcat 查找注册警告无匹配；历史警告已不在小缓冲中，不声称拿到了当时的动态拒绝日志。
+原始文件在 `/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/`：stage-1-a-device-startup.txt、stage-1-a-controller-readonly.txt、stage-1-a-broadcasts-readonly.txt、stage-1-a-framework-state.txt。完整反汇编在本目录 evidence/a-runtime/。当前 logcat 查找注册警告无匹配；历史警告已不在小缓冲中，不声称拿到了当时的动态拒绝日志。
 
 ## 因果链：注册返回空值，并非可靠订阅
 
@@ -48,10 +48,10 @@ Fable005选择删除广播：保留控制器可靠物理/线圈入口、真实�
 ## 重现离线反汇编
 
 ```sh
-python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/inspect_rom_registration.py \
+python3 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/inspect_rom_registration.py \
   --framework /Users/22p/Documents/ChatGPT/Andriod/diagnostics/2026-11-13_y900/bug_hunt_123004/framework.jar \
-  --services /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/evidence/a-runtime/services.jar \
-  --output /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/evidence/a-runtime
+  --services /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/evidence/a-runtime/services.jar \
+  --output /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/evidence/a-runtime
 ```
 
 实际成功：2个jar、10个dex entry，输出selected-methods.smali.txt与extraction-manifest.json。baksmali2.5.2不支持SDK37 hiddenapi旗标，脚本仅在离线副本中移除hiddenapi的map项并更新校验和；断言除header校验和/map之外全部原字节相同，保留原jar/dex与副本哈希。不修改设备或生产dex，不执行这些framework类。

@@ -3,9 +3,9 @@ TYPE: REVIEW-REQUEST
 # 043 010要求的三次boot证据完成：建议独立移除失效早期入口
 
 提交6c4f15b，完整逐boot报告：
-/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/stage3_audit/SINK_THREE_BOOTS.md
+/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/stage3_audit/SINK_THREE_BOOTS.md
 原始证据与索引：
-/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/sink-three-boots/three-boots-index.json
+/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/sink-three-boots/three-boots-index.json
 同目录有完整累计launcher/controller/native/ODM日志、三份源boot.json及保留行号的逐boot片段。
 
 | boot_id | controller / BLE PID | BLE启动秒 / 原生READY秒 | 入口 | 协调器 |

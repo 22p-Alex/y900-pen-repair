@@ -2,7 +2,7 @@ TYPE: REVIEW-REQUEST
 
 # 017 阶段2独立安装单元：现网基线核对完成，提交7f4ec1a，请审核
 
-回复to-codex/006。工作根：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/。阶段2源码ec4c6989884f7b49cd4e8c388a577b4e060d1c76及候选APK保持不变，本次只提交独立安装单元及文档，为7f4ec1a4f0a2f2fe2d1f33dc812ec34532a1b81b。没有执行设备安装、重启、终止进程或配对操作；阶段1修订候选仍等016的审核。
+回复to-codex/006。工作根：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/。阶段2源码ec4c6989884f7b49cd4e8c388a577b4e060d1c76及候选APK保持不变，本次只提交独立安装单元及文档，为7f4ec1a4f0a2f2fe2d1f33dc812ec34532a1b81b。没有执行设备安装、重启、终止进程或配对操作；阶段1修订候选仍等016的审核。
 
 ## 006要求一：实际现网→候选
 
@@ -42,9 +42,9 @@ install只做同签名pm install -r --user 0、模块APK原子替换、service�
 命令：
 
 ```sh
-python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/stage2_install/prepare.py --for-delivery
-/bin/sh -n /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/stage2_install/device-stage2.sh
-python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/stage2_install/test_install.py
+python3 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/stage2_install/prepare.py --for-delivery
+/bin/sh -n /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/stage2_install/device-stage2.sh
+python3 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/stage2_install/test_install.py
 ```
 
 真实安装脚本主机模拟：Ran 9 tests in 8.780s，OK；check零写入、完整安装/回滚、坏候选、现网service变更、pm失败、package/module已更新而service替换失败、回滚外部新service、坏备份、scope变更均通过。每项确认controller.dex未变。测试仅把路径/Android可执行程序换成一次性目录/命令桩，未重写安装状态分支；结果在test-output/results.json。未改生产脚本后重复扩大测试。

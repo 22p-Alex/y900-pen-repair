@@ -10,7 +10,7 @@ TYPE: REVIEW-REQUEST
 
 用户物理确认：“都正常，弹窗会自动关闭”（书写、振动、电量弹窗）。随后只读日志出现真实REAL_INPUT、新吸附ALREADY_BONDED，无DELEGATE_DISPATCHING；新JSON request_reason=request_displayed，READY保持。
 
-原始材料均在/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/codex-activation/：
+原始材料均在/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/codex-activation/：
 - stage2-backup-verified.json及stage2-backup/完整本机备份
 - stage2-installed-raw.txt（安装/3份哈希/pm Success）
 - stage2-host-term-raw.txt、stage2-activation-samples.json、stage2-activation-ready.json

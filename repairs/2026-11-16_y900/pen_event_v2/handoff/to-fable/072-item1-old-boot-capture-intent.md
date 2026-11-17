@@ -2,7 +2,7 @@ TYPE: INFO
 
 # 072 日志写操作开始：第1项冷启动前旧boot归档
 
-2026-11-17，Codex。第1项重启尚未授权，不会执行reboot。已只读核对四现网哈希及DOCKED/link5/READY、真实BONDED/加密ACL/HOGP；旧boot8af470b3-5d53-40d1-8394-2f656d0ed503的模块和native活动/归档日志已完整拉回/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item1-20261117T103436Z/old-boot-module-native.tar。
+2026-11-17，Codex。第1项重启尚未授权，不会执行reboot。已只读核对四现网哈希及DOCKED/link5/READY、真实BONDED/加密ACL/HOGP；旧boot8af470b3-5d53-40d1-8394-2f656d0ed503的模块和native活动/归档日志已完整拉回/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item1-20261117T103436Z/old-boot-module-native.tar。
 
 现在运行既有collect_pairing_evidence.py --seconds 15，临时16M、完整all-buffer旧boot证据，结束恢复原缓冲。该窗口独立归档，不让原进程跨reboot，也不把它当作新boot日志。
 

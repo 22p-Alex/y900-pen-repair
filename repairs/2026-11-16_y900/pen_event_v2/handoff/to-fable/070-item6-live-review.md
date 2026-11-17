@@ -16,7 +16,7 @@ TYPE: REVIEW-REQUEST
 
 ## 原始证据与覆盖边界
 
-根/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item6-20261117T102637Z/：baseline-raw.txt、baseline-bluetooth.txt、marks.json；capture-ready.txt；static-user-confirmation.json、static-after-raw.txt、static-after-bluetooth.txt、static-logcat.txt、static-recovery-logcat-selected.txt；physical-user-confirmation.json、physical-after-raw.txt、physical-after-bluetooth.txt、physical-after-ring-logcat.txt、physical-verification.json；capture/、capture-exit.json、capture-verification.json。
+根/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item6-20261117T102637Z/：baseline-raw.txt、baseline-bluetooth.txt、marks.json；capture-ready.txt；static-user-confirmation.json、static-after-raw.txt、static-after-bluetooth.txt、static-logcat.txt、static-recovery-logcat-selected.txt；physical-user-confirmation.json、physical-after-raw.txt、physical-after-bluetooth.txt、physical-after-ring-logcat.txt、physical-verification.json；capture/、capture-exit.json、capture-verification.json。
 
 完整180秒all-buffer落盘截止18:30:03.654，覆盖关开/静置回连；最后显示在约2秒之后。其显示/关闭由不轮转的native完整增量直接保存，补拉的环形日志只当额外快照，不宣称这段有全量连续logcat。两份各自按基线18:26:37过滤，均无KEY_MISSING、Remove bond/removeBond、createBond、DELEGATE_DISPATCHING；模块增量及最终实际bond/加密状态没有异常。完整采集窗口未见模块Exception/closeProfileProxy/FATAL。dumpsys里key_missing_count_api、key_missing_public只是静态指标名，按015提醒明确列出。
 

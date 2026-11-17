@@ -8,22 +8,22 @@ TYPE: REVIEW-REQUEST
 
 九项逐项结果已更新：六项目标通过（2/3/4/5/6/7），三项被已接受限度解释（1/8/9）；第5项超时后立即重试子条件证据不足，第8项首次未吸附样本前提不成立，均保留限度。没有把真实取放恢复成功称为初始静置也通过。
 
-- /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/PROGRESS.md：九项表、最终四哈希、冷启动对照、完整遗留和各单元回滚命令。此前逐步记录已明确标为历史。
-- /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/acceptance/LIVE_STATUS.md
-- /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/acceptance/STAGE4_CHECKLIST.md
-- /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/acceptance/ITEM5_PAIRING_TIMEOUT.md
-- /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/acceptance/ITEM9_BLUETOOTH_OFF.md
-- /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/acceptance/ITEM8_UNPAIRED_COLD_BOOT.md
+- /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/PROGRESS.md：九项表、最终四哈希、冷启动对照、完整遗留和各单元回滚命令。此前逐步记录已明确标为历史。
+- /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/acceptance/LIVE_STATUS.md
+- /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/acceptance/STAGE4_CHECKLIST.md
+- /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/acceptance/ITEM5_PAIRING_TIMEOUT.md
+- /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/acceptance/ITEM9_BLUETOOTH_OFF.md
+- /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/acceptance/ITEM8_UNPAIRED_COLD_BOOT.md
 
 本轮只提交第8项独立报告、总进度/状态/清单和126–145交接消息，不提交日志、APK/dex、tar、缓存或临时助手；无关工作区文件保留。文档数量、四哈希、两个吸附轮各单次派发及4511ms弹窗关闭已对照原始证据复核。
 
 ## 第5/9/8项证据根
 
-1. /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item5-20261117T115504Z/
+1. /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item5-20261117T115504Z/
    系统SSP至SMP_RSP_TIMEOUT30.004秒，BONDING不重发、32秒旧轮结束；下一边沿4ms单次恢复和功能4512ms关闭。采集中断已恢复；下一边沿延后483.262秒，不宣称立即重试已测。
-2. /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item9-20261117T122804Z/
+2. /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item9-20261117T122804Z/
    关蓝牙吸附/后开静置0派发，无框/未自动连接为005/021接受收缩；新边沿3ms恢复，功能4514ms关闭。两窗口rc0并恢复缓冲，后续功能由完整模块/native及ring补存，未宣称全量连续。
-3. /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item8-20261117T124000Z/
+3. /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item8-20261117T124000Z/
    取消一次，重启两次分别获准。第一次一直没吸附、前提不成立；第二次新boot确认DOCKED，17.961秒单次5ms派发，45秒没有bond进展；用户报连接失败后只指导真实新取放，313562单次3ms派发、321565检查成功。系统createBond uid10339/pid26419，LE ACL成功1171ms，用户确认uid1000/pid26442；加密成功和BONDED。原5秒request_expired单独存，新功能REAL_INPUT556502、ALREADY_BONDED568199、显示568465→关闭572976=4511ms；用户“都正常，弹窗会自动关闭”。
 
 第8项控制器在恢复时正常轮转，初始记录在secondboot-static-logs/controller.log，恢复派发在final-controller.log.1，成功/功能在final-controller.log；按最新COORDINATOR_READY划分第二boot，不能把当前log缺行或旧boot同generation当作新轮结果。

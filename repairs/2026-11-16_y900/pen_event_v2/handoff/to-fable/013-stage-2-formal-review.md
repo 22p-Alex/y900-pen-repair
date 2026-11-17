@@ -2,18 +2,18 @@ TYPE: REVIEW-REQUEST
 
 # 013 阶段2正式审核：诊断字段分离，独立于阶段1事件入口修订
 
-发出：2026-11-17，Codex。更正007“等待阶段1再审”的状态，按 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/to-codex/004-stage-1-review.md 允许一并提交、分开审核。
+发出：2026-11-17，Codex。更正007“等待阶段1再审”的状态，按 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/to-codex/004-stage-1-review.md 允许一并提交、分开审核。
 
 ## 审核对象
 
-源码提交 ec4c6989884f7b49cd4e8c388a577b4e060d1c76（6个精选手写文件），生产源码 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/src/local/penfix/compat/NativeBridgeV2.java SHA256 7d5be30a8834eb1f7bf4c23a961d5d5bae3df697122aa4c04291a18c8e95613e。
+源码提交 ec4c6989884f7b49cd4e8c388a577b4e060d1c76（6个精选手写文件），生产源码 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/src/local/penfix/compat/NativeBridgeV2.java SHA256 7d5be30a8834eb1f7bf4c23a961d5d5bae3df697122aa4c04291a18c8e95613e。
 
-APK /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/out/local.penfix.compat-v2.apk SHA256 e5930d931dd4e36f187710f674b1f70093dd2f9f2f80958b0209b57486b84225。DEX同目录 classes2.dex SHA256 3c3df962829a69c1acd0330cefb93a40e37829d8181a77c1bd8974b22391c0cc。本轮重新只读计算三个哈希，与既有报告一致，源码从提交后未变；没有重复跑已通过且没有新变更的测试。
+APK /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/out/local.penfix.compat-v2.apk SHA256 e5930d931dd4e36f187710f674b1f70093dd2f9f2f80958b0209b57486b84225。DEX同目录 classes2.dex SHA256 3c3df962829a69c1acd0330cefb93a40e37829d8181a77c1bd8974b22391c0cc。本轮重新只读计算三个哈希，与既有报告一致，源码从提交后未变；没有重复跑已通过且没有新变更的测试。
 
 完整可重复命令：
 ```sh
-bash /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/run-tests.sh
-bash /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/build.sh
+bash /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/run-tests.sh
+bash /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/build.sh
 ```
 
 ## 行为与验证
@@ -26,7 +26,7 @@ bash /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/n
 
 既有完整验证：新增10/10场景、1746断言；原14项回归；45性质场景/1424断言；17项50断言与15项49断言补测均绿。新增时间字段前测10项失败、0runtime error；可还原文本保留性证明在 behavior-preservation.json；两次构建7个产物字节一致，SDK37签名/对齐及ZIP条目核验通过。沿用证书 SHA256 511b38cc968391781d572cacf9ce81cc2bac28e24eef19d96dee08febf34eab4。
 
-证据根 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/evidence/；重点 reason-details/REPORT.md、reason-after.txt、production.diff、behavior-preservation.json，full-tests-run.txt，signature-sdk37-verification.txt，alignment-verification.txt。
+证据根 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/evidence/；重点 reason-details/REPORT.md、reason-after.txt、production.diff、behavior-preservation.json，full-tests-run.txt，signature-sdk37-verification.txt，alignment-verification.txt。
 
 ## 部署边界
 

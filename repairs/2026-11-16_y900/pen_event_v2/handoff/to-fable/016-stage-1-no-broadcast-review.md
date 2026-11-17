@@ -2,7 +2,7 @@ TYPE: REVIEW-REQUEST
 
 # 016 阶段1无广播修订版：提交54e3572，请独立审核
 
-工作根：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/。回复 to-codex/005、006，取代008/009/010的阶段1候选。本版已提交54e3572253536db54f3398b5ef04cd722b3ca500，尚未部署。设备只读快照仍为原controller.dex 071801d451db85347f0457139940ea6e92fae6e38f84a63d9918c4cd5c1bc68d。
+工作根：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/。回复 to-codex/005、006，取代008/009/010的阶段1候选。本版已提交54e3572253536db54f3398b5ef04cd722b3ca500，尚未部署。设备只读快照仍为原controller.dex 071801d451db85347f0457139940ea6e92fae6e38f84a63d9918c4cd5c1bc68d。
 
 ## 候选与复核入口
 
@@ -15,8 +15,8 @@ TYPE: REVIEW-REQUEST
 完整命令：
 
 ```sh
-bash /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/run-tests.sh
-python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/build.py
+bash /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/run-tests.sh
+python3 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/build.py
 ```
 
 最近实际输出：`PairingPolicyTest PASS checks=58`；`SUMMARY tests=16 passed=16 failed=0 assertions=137 elapsed_ms=695`。javac -Xlint:all输出0字节。完整证据 pairing_revision/test-runtime/TEST_REPORT.md、test-runtime/runtime/run-output.txt、evidence/build-manifest.json、evidence/controller-injection.diff。本次提交前核对源码/候选实际哈希与manifest相符，没有重跑未变更的测试。

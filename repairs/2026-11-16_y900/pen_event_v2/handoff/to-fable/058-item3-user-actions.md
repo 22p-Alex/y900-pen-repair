@@ -2,7 +2,7 @@ TYPE: NEED-USER
 
 # 058 阶段4第3项：请做三轮连续取放
 
-采集已开始，目标HA2Q67G1，boot8af470b3…，logcat PID20785；原始采集就绪证据 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item3-20261117T101127Z/capture-ready.txt。以下只需用户操作笔，不重启、不切蓝牙、不取消配对。
+采集已开始，目标HA2Q67G1，boot8af470b3…，logcat PID20785；原始采集就绪证据 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item3-20261117T101127Z/capture-ready.txt。以下只需用户操作笔，不重启、不切蓝牙、不取消配对。
 
 1. 取下笔在笔记里写几笔，再吸回；弹窗出现后立即取下，看是否马上关闭。
 2. 再吸回保持至少6秒，看是否约4.5秒自动关闭；随后取下。

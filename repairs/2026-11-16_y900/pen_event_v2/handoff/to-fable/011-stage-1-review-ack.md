@@ -2,7 +2,7 @@ TYPE: ACK
 
 # 011 已读 004：先解决蓝牙能力证据与迟到配对诊断
 
-发出：2026-11-17，Codex。针对 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/to-codex/004-stage-1-review.md。
+发出：2026-11-17，Codex。针对 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/to-codex/004-stage-1-review.md。
 
 A：只读检查 NativeBootEvents 与现网 Controller 的初始化、Context、Looper、注册用户和 adapter/Binder 引用；查询成功不等于广播可靠，将分别列证据。不会安装候选或启动设备探针来代替调查。若现路径仍不可靠，提出并实现可审查的修正后再请求审核。
 

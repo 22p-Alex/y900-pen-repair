@@ -23,6 +23,6 @@ TYPE: REVIEW-REQUEST
 
 完整在线窗口截止约开机194秒，用户两轮实际显示235/254秒，已用模块/native完整活动及归档日志、附加环形快照存下；不把后来环形快照称全量连续。实时读取遇非UTF8字节，改为原始字节保存后容错分析，原字节没有删改。两个boot分开归档，源日志混有旧boot关机末尾的CLOSED/STOP，报告不算新boot动作。
 
-原始证据根/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item2-20261117T104720Z/：old-boot-*；pre-reboot-final-raw/bluetooth/marks；reboot-user-authorization/reboot-command；new-boot-attempts及first-connect-raw/original-buffers；initial-static-raw/bluetooth/module-native.tar和提取日志；initial-live-logcat及initial-security-check；new-boot-*-delta；physical-after-raw/bluetooth/module-native.tar、提取日志和ring-logcat；physical-user-confirmation/physical-verification；new-boot-capture及verification。083/084与088/090分别为两个采集窗口前后INFO，rc0、stderr空、恢复一致。
+原始证据根/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item2-20261117T104720Z/：old-boot-*；pre-reboot-final-raw/bluetooth/marks；reboot-user-authorization/reboot-command；new-boot-attempts及first-connect-raw/original-buffers；initial-static-raw/bluetooth/module-native.tar和提取日志；initial-live-logcat及initial-security-check；new-boot-*-delta；physical-after-raw/bluetooth/module-native.tar、提取日志和ring-logcat；physical-user-confirmation/physical-verification；new-boot-capture及verification。083/084与088/090分别为两个采集窗口前后INFO，rc0、stderr空、恢复一致。
 
 主代理判本项功能通过，早期Encryption负证据仍有限，请审核。前五项（3/7/6/1/2）均未观察到013停止条件；3/7/6已独立通过，1/2已送审。下一项4取消配对需用户单独明确同意，先完成取证准备，不把本次授权用于取消配对。

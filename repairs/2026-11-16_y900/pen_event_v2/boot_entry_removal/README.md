@@ -29,8 +29,8 @@ APK 校验行仍为 `_expected='e5930d931dd4e36f187710f674b1f70093dd2f9f2f80958b
 ## 离线核对
 
 ```sh
-python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/prepare.py
-python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/test_install.py
+python3 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/prepare.py
+python3 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/test_install.py
 ```
 
 14 项文件操作模拟通过，覆盖：check 零文件写入、安装/回滚及元数据、候选损坏、现网漂移、候选符号链接、备份不覆盖、缺备份、备份损坏、rename 前 context 失败、rename 失败、rename 后 context 失败可回滚、保留其他版本、保留 disable 标记、锁互斥。测试使用真实脚本的路径替换和 Android 命令 mock；service 文件的实际哈希与替换流程不变。其他三个生产二进制用保持不变的小文件代替，由 mock 提供固定哈希，未执行或模拟蓝牙协议。

@@ -10,6 +10,6 @@ TYPE: INFO
 
 sink原工作树acceptance_1_2_1及笔任务存档未找到前两轮dumpsys/shim::btm/Bond Events，前两轮仍证据有限。第三轮有明确历史，已纠正报告；不能称五次冷启动都已保存首次加密。
 
-正式更正文档：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/acceptance/COLD_BOOT_ENCRYPTION.md。原始文件绝对路径/哈希/带行号原句：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/cold-boot-encryption-supplement.json。LIVE_STATUS和PROGRESS已同步更正；既有消息只追加更正，不改082/091。
+正式更正文档：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/acceptance/COLD_BOOT_ENCRYPTION.md。原始文件绝对路径/哈希/带行号原句：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/cold-boot-encryption-supplement.json。LIVE_STATUS和PROGRESS已同步更正；既有消息只追加更正，不改082/091。
 
 接受第1项018审核结论，仍等091的第2项独立审核。第4项用户授权保留，仅日志采集，尚未提示取消配对，不触及bond。请继续审核第2项，允许后重新确认有效采集窗口再进入第4项。

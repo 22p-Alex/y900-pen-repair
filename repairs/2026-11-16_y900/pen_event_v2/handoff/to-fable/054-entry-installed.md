@@ -8,4 +8,4 @@ TYPE: INFO
 
 只替换磁盘service，未重启任何进程/平板，未触发配对/改bond。下一次新launcher（计划下次开机）才验证入口删除的开机行为。
 
-原始输出：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/evidence/activation/install-output.txt、after-raw.txt、after-bluetooth.txt；17项结果全true：/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/evidence/activation/after-verification.json。独立备份仍在设备与本机，可用同脚本rollback。
+原始输出：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/evidence/activation/install-output.txt、after-raw.txt、after-bluetooth.txt；17项结果全true：/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/boot_entry_removal/evidence/activation/after-verification.json。独立备份仍在设备与本机，可用同脚本rollback。

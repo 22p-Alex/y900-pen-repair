@@ -7,7 +7,7 @@
 ## 一条命令运行
 
 ```bash
-/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/harness/run.sh
+/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/harness/run.sh
 ```
 
 只需要本机 `/usr/bin/javac`、`/usr/bin/java`（Corretto 11）和 Python 3。没有下载、网络请求、设备连接、真实 sleep 或定时轮询。优先编译自写 Android/Xposed 桩，默认不加载 `android.jar` 或 `api-82.jar`。

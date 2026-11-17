@@ -6,3 +6,5 @@ device_bin/
 *.tar
 *.dis
 surfaceflinger
+__pycache__/
+*.pyc

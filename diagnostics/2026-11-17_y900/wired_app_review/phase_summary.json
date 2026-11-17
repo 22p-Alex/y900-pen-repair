@@ -1,0 +1,806 @@
+{
+  "accepted_samples": 584,
+  "boot_id": "066ec023-b576-47c0-a618-7eda20cf796d",
+  "phases": {
+    "Bilibili": {
+      "requested_lo_boottime_s": 5654,
+      "requested_hi_boottime_s": 8053,
+      "samples": 39,
+      "from_seq": 13,
+      "to_seq": 51,
+      "coverage_s": 2349.3366232185,
+      "coverage_fraction": 0.9792983006329721,
+      "mean_usb_w": 2.519449875204653,
+      "usb_wh_over_coverage": 1.6441766283837695,
+      "zero_current_stable_counter_endpoint_fraction": 0.9742595039896179,
+      "signed_suspend_clock_delta_s": 1.0349988599500648e-07,
+      "wakefulness_samples": {
+        "Awake": 39
+      },
+      "battery_status_samples": {
+        "Not charging": 39
+      },
+      "battery_soc_start_end": [
+        90,
+        90
+      ],
+      "battery_counter_start_end_uah": [
+        11148000,
+        11147000
+      ],
+      "median_usb_w": 2.350159,
+      "apps_cpu_s": {
+        "Bilibili": 162.37575800000005,
+        "Douyin": 53.941514000000005,
+        "Goodnotes": 138.473167
+      },
+      "top_processes": [
+        {
+          "name": "com.oplus.ovoicemanager.wakeup",
+          "cpu_s": 320.56,
+          "cpu_pct_one_core_elapsed": 13.644702799586263
+        },
+        {
+          "name": "com.goodnotesapp",
+          "cpu_s": 138.47,
+          "cpu_pct_one_core_elapsed": 5.894004232152201
+        },
+        {
+          "name": "tv.danmaku.bili",
+          "cpu_s": 135.02999999999997,
+          "cpu_pct_one_core_elapsed": 5.7475799196036075
+        },
+        {
+          "name": "system_server",
+          "cpu_s": 104.84000000000003,
+          "cpu_pct_one_core_elapsed": 4.462536316161168
+        },
+        {
+          "name": "surfaceflinger",
+          "cpu_s": 72.66999999999997,
+          "cpu_pct_one_core_elapsed": 3.0932136025890107
+        },
+        {
+          "name": "com.coloros.assistantscreen",
+          "cpu_s": 47.929999999999986,
+          "cpu_pct_one_core_elapsed": 2.0401503780389607
+        },
+        {
+          "name": "com.ss.android.ugc.aweme",
+          "cpu_s": 46.02000000000001,
+          "cpu_pct_one_core_elapsed": 1.9588508324087843
+        },
+        {
+          "name": "teesim",
+          "cpu_s": 34.5,
+          "cpu_pct_one_core_elapsed": 1.4684996461995445
+        },
+        {
+          "name": "com.tencent.mobileqq:MSF",
+          "cpu_s": 25.739999999999995,
+          "cpu_pct_one_core_elapsed": 1.0956284316862688
+        },
+        {
+          "name": "audiohalservice.qti",
+          "cpu_s": 22.520000000000003,
+          "cpu_pct_one_core_elapsed": 0.958568464707645
+        },
+        {
+          "name": "app_process",
+          "cpu_s": 19.349999999999998,
+          "cpu_pct_one_core_elapsed": 0.8236367580858315
+        },
+        {
+          "name": "audioserver",
+          "cpu_s": 18.300000000000004,
+          "cpu_pct_one_core_elapsed": 0.7789432905928021
+        }
+      ],
+      "top_uids": [
+        {
+          "name": "com.oplus.ovoicemanager.wakeup",
+          "cpu_s": 320.55864099999997,
+          "cpu_pct_one_core_elapsed": 13.644644953469761
+        },
+        {
+          "name": "uid:0",
+          "cpu_s": 319.4083780000001,
+          "cpu_pct_one_core_elapsed": 13.59568377061364
+        },
+        {
+          "name": "com.android.dynsystem",
+          "cpu_s": 236.18108499999994,
+          "cpu_pct_one_core_elapsed": 10.05309680468187
+        },
+        {
+          "name": "tv.danmaku.bili",
+          "cpu_s": 162.37575800000005,
+          "cpu_pct_one_core_elapsed": 6.91155777317052
+        },
+        {
+          "name": "com.goodnotesapp",
+          "cpu_s": 138.473167,
+          "cpu_pct_one_core_elapsed": 5.894139036163201
+        },
+        {
+          "name": "com.ss.android.ugc.aweme",
+          "cpu_s": 53.941514000000005,
+          "cpu_pct_one_core_elapsed": 2.2960317166512403
+        },
+        {
+          "name": "com.coloros.assistantscreen",
+          "cpu_s": 47.93058799999999,
+          "cpu_pct_one_core_elapsed": 2.040175406380757
+        },
+        {
+          "name": "uid:1041",
+          "cpu_s": 40.806098999999996,
+          "cpu_pct_one_core_elapsed": 1.7369200563560458
+        },
+        {
+          "name": "com.tencent.mobileqq",
+          "cpu_s": 27.40185900000001,
+          "cpu_pct_one_core_elapsed": 1.1663658042524585
+        },
+        {
+          "name": "com.android.systemui",
+          "cpu_s": 15.485859,
+          "cpu_pct_one_core_elapsed": 0.6591587960172763
+        },
+        {
+          "name": "com.android.bluetooth",
+          "cpu_s": 15.093546,
+          "cpu_pct_one_core_elapsed": 0.6424599119100449
+        },
+        {
+          "name": "uid:1036",
+          "cpu_s": 14.814862999999999,
+          "cpu_pct_one_core_elapsed": 0.6305977122897021
+        }
+      ],
+      "launch_time": "2026-11-16T23:39:12+08:00",
+      "end_time": "2026-11-17T00:19:12+08:00"
+    },
+    "Douyin": {
+      "requested_lo_boottime_s": 8053,
+      "requested_hi_boottime_s": 10453,
+      "samples": 39,
+      "from_seq": 52,
+      "to_seq": 90,
+      "coverage_s": 2348.4233438695,
+      "coverage_fraction": 0.9785097266122917,
+      "mean_usb_w": 2.531799135087762,
+      "usb_wh_over_coverage": 1.6515933863413084,
+      "zero_current_stable_counter_endpoint_fraction": 0.9742702633657445,
+      "signed_suspend_clock_delta_s": 1.3050006941739412e-07,
+      "wakefulness_samples": {
+        "Awake": 39
+      },
+      "battery_status_samples": {
+        "Not charging": 39
+      },
+      "battery_soc_start_end": [
+        90,
+        90
+      ],
+      "battery_counter_start_end_uah": [
+        11147000,
+        11147000
+      ],
+      "median_usb_w": 1.88175,
+      "apps_cpu_s": {
+        "Bilibili": 112.157952,
+        "Douyin": 1471.6336019999997,
+        "Goodnotes": 142.73416000000003
+      },
+      "top_processes": [
+        {
+          "name": "com.ss.android.ugc.aweme",
+          "cpu_s": 1466.4700000000003,
+          "cpu_pct_one_core_elapsed": 62.444874082357565
+        },
+        {
+          "name": "[crtc_commit:202]",
+          "cpu_s": 350.84,
+          "cpu_pct_one_core_elapsed": 14.939384796862072
+        },
+        {
+          "name": "com.oplus.ovoicemanager.wakeup",
+          "cpu_s": 315.38,
+          "cpu_pct_one_core_elapsed": 13.429435575288908
+        },
+        {
+          "name": "surfaceflinger",
+          "cpu_s": 307.85999999999996,
+          "cpu_pct_one_core_elapsed": 13.109220737549759
+        },
+        {
+          "name": "vendor.qti.hardware.display.composer-service",
+          "cpu_s": 299.84999999999997,
+          "cpu_pct_one_core_elapsed": 12.76814083724516
+        },
+        {
+          "name": "com.goodnotesapp",
+          "cpu_s": 142.73000000000002,
+          "cpu_pct_one_core_elapsed": 6.07769465299317
+        },
+        {
+          "name": "system_server",
+          "cpu_s": 104.21,
+          "cpu_pct_one_core_elapsed": 4.437445244786788
+        },
+        {
+          "name": "tv.danmaku.bili",
+          "cpu_s": 87.22000000000003,
+          "cpu_pct_one_core_elapsed": 3.71398113665007
+        },
+        {
+          "name": "[pp_event]",
+          "cpu_s": 65.21000000000001,
+          "cpu_pct_one_core_elapsed": 2.7767565916183328
+        },
+        {
+          "name": "audioserver",
+          "cpu_s": 56.25999999999999,
+          "cpu_pct_one_core_elapsed": 2.3956498365963403
+        },
+        {
+          "name": "com.coloros.assistantscreen",
+          "cpu_s": 53.47000000000001,
+          "cpu_pct_one_core_elapsed": 2.2768467252542903
+        },
+        {
+          "name": "teesim",
+          "cpu_s": 40.8,
+          "cpu_pct_one_core_elapsed": 1.7373358217762298
+        }
+      ],
+      "top_uids": [
+        {
+          "name": "com.ss.android.ugc.aweme",
+          "cpu_s": 1471.6336019999997,
+          "cpu_pct_one_core_elapsed": 62.66474934520056
+        },
+        {
+          "name": "uid:0",
+          "cpu_s": 842.3462829999999,
+          "cpu_pct_one_core_elapsed": 35.86858754401857
+        },
+        {
+          "name": "com.android.dynsystem",
+          "cpu_s": 770.527099,
+          "cpu_pct_one_core_elapsed": 32.81040026328479
+        },
+        {
+          "name": "com.oplus.ovoicemanager.wakeup",
+          "cpu_s": 315.38845399999997,
+          "cpu_pct_one_core_elapsed": 13.429795561490801
+        },
+        {
+          "name": "com.goodnotesapp",
+          "cpu_s": 142.73416000000003,
+          "cpu_pct_one_core_elapsed": 6.077871793116175
+        },
+        {
+          "name": "tv.danmaku.bili",
+          "cpu_s": 112.157952,
+          "cpu_pct_one_core_elapsed": 4.775883032025955
+        },
+        {
+          "name": "uid:1041",
+          "cpu_s": 82.53294700000002,
+          "cpu_pct_one_core_elapsed": 3.5143981691141932
+        },
+        {
+          "name": "com.coloros.assistantscreen",
+          "cpu_s": 53.47111800000001,
+          "cpu_pct_one_core_elapsed": 2.276894331662348
+        },
+        {
+          "name": "com.tencent.mobileqq",
+          "cpu_s": 27.531735000000005,
+          "cpu_pct_one_core_elapsed": 1.1723497414497648
+        },
+        {
+          "name": "uid:1036",
+          "cpu_s": 20.523377,
+          "cpu_pct_one_core_elapsed": 0.8739215207332937
+        },
+        {
+          "name": "com.android.bluetooth",
+          "cpu_s": 13.847192000000001,
+          "cpu_pct_one_core_elapsed": 0.5896378110934618
+        },
+        {
+          "name": "com.android.systemui",
+          "cpu_s": 13.232276,
+          "cpu_pct_one_core_elapsed": 0.5634536053536737
+        }
+      ],
+      "launch_time": "2026-11-17T00:19:12+08:00",
+      "end_time": "2026-11-17T00:59:12+08:00"
+    },
+    "Goodnotes": {
+      "requested_lo_boottime_s": 10453,
+      "requested_hi_boottime_s": 12853,
+      "samples": 39,
+      "from_seq": 91,
+      "to_seq": 129,
+      "coverage_s": 2344.7597157460004,
+      "coverage_fraction": 0.9769832148941668,
+      "mean_usb_w": 2.0312050759236686,
+      "usb_wh_over_coverage": 1.3229688434568374,
+      "zero_current_stable_counter_endpoint_fraction": 1.0,
+      "signed_suspend_clock_delta_s": 2.6000414266036387e-08,
+      "wakefulness_samples": {
+        "Awake": 39
+      },
+      "battery_status_samples": {
+        "Not charging": 39
+      },
+      "battery_soc_start_end": [
+        90,
+        90
+      ],
+      "battery_counter_start_end_uah": [
+        11147000,
+        11147000
+      ],
+      "median_usb_w": 1.78535,
+      "apps_cpu_s": {
+        "Bilibili": 117.33015499999999,
+        "Douyin": 44.781907999999994,
+        "Goodnotes": 268.3956339999999
+      },
+      "top_processes": [
+        {
+          "name": "com.oplus.ovoicemanager.wakeup",
+          "cpu_s": 320.60999999999996,
+          "cpu_pct_one_core_elapsed": 13.673469304636011
+        },
+        {
+          "name": "com.goodnotesapp",
+          "cpu_s": 268.39000000000004,
+          "cpu_pct_one_core_elapsed": 11.446375430183899
+        },
+        {
+          "name": "tv.danmaku.bili",
+          "cpu_s": 88.96999999999997,
+          "cpu_pct_one_core_elapsed": 3.7944186520491114
+        },
+        {
+          "name": "system_server",
+          "cpu_s": 77.26,
+          "cpu_pct_one_core_elapsed": 3.295007137881471
+        },
+        {
+          "name": "surfaceflinger",
+          "cpu_s": 59.23,
+          "cpu_pct_one_core_elapsed": 2.526058410260413
+        },
+        {
+          "name": "com.coloros.assistantscreen",
+          "cpu_s": 47.29999999999999,
+          "cpu_pct_one_core_elapsed": 2.0172642715738225
+        },
+        {
+          "name": "com.ss.android.ugc.aweme",
+          "cpu_s": 39.63,
+          "cpu_pct_one_core_elapsed": 1.690151862208681
+        },
+        {
+          "name": "teesim",
+          "cpu_s": 39.35000000000001,
+          "cpu_pct_one_core_elapsed": 1.6782103400936565
+        },
+        {
+          "name": "com.tencent.mobileqq:MSF",
+          "cpu_s": 25.569999999999993,
+          "cpu_pct_one_core_elapsed": 1.0905168588613665
+        },
+        {
+          "name": "audiohalservice.qti",
+          "cpu_s": 22.6,
+          "cpu_pct_one_core_elapsed": 0.9638514278555688
+        },
+        {
+          "name": "app_process",
+          "cpu_s": 19.430000000000007,
+          "cpu_pct_one_core_elapsed": 0.8286563381961818
+        },
+        {
+          "name": "audioserver",
+          "cpu_s": 18.26000000000001,
+          "cpu_pct_one_core_elapsed": 0.7787578350726856
+        }
+      ],
+      "top_uids": [
+        {
+          "name": "uid:0",
+          "cpu_s": 332.65112200000004,
+          "cpu_pct_one_core_elapsed": 14.187002606967125
+        },
+        {
+          "name": "com.oplus.ovoicemanager.wakeup",
+          "cpu_s": 320.613249,
+          "cpu_pct_one_core_elapsed": 13.67360786894084
+        },
+        {
+          "name": "com.goodnotesapp",
+          "cpu_s": 268.3956339999999,
+          "cpu_pct_one_core_elapsed": 11.446615710668166
+        },
+        {
+          "name": "com.android.dynsystem",
+          "cpu_s": 195.51860700000003,
+          "cpu_pct_one_core_elapsed": 8.338534890676188
+        },
+        {
+          "name": "tv.danmaku.bili",
+          "cpu_s": 117.33015499999999,
+          "cpu_pct_one_core_elapsed": 5.003930859613504
+        },
+        {
+          "name": "com.coloros.assistantscreen",
+          "cpu_s": 47.294866,
+          "cpu_pct_one_core_elapsed": 2.0170453152361856
+        },
+        {
+          "name": "com.ss.android.ugc.aweme",
+          "cpu_s": 44.781907999999994,
+          "cpu_pct_one_core_elapsed": 1.9098719454821553
+        },
+        {
+          "name": "uid:1041",
+          "cpu_s": 40.867630999999996,
+          "cpu_pct_one_core_elapsed": 1.7429347120541814
+        },
+        {
+          "name": "com.tencent.mobileqq",
+          "cpu_s": 26.259400000000003,
+          "cpu_pct_one_core_elapsed": 1.1199185922402888
+        },
+        {
+          "name": "com.android.bluetooth",
+          "cpu_s": 14.897458,
+          "cpu_pct_one_core_elapsed": 0.6353511577309012
+        },
+        {
+          "name": "uid:1036",
+          "cpu_s": 14.299561,
+          "cpu_pct_one_core_elapsed": 0.6098518711308764
+        },
+        {
+          "name": "com.tencent.mm",
+          "cpu_s": 10.598220000000001,
+          "cpu_pct_one_core_elapsed": 0.4519959946782056
+        }
+      ],
+      "launch_time": "2026-11-17T00:59:12+08:00",
+      "end_time": "2026-11-17T01:39:12+08:00"
+    }
+  },
+  "after_screen_off": {
+    "requested_lo_boottime_s": 12853,
+    "requested_hi_boottime_s": 40869.015762325,
+    "samples": 454,
+    "from_seq": 130,
+    "to_seq": 583,
+    "coverage_s": 27966.593120867496,
+    "coverage_fraction": 0.998235914704047,
+    "mean_usb_w": 1.7107164561733441,
+    "usb_wh_over_coverage": 13.28969752082563,
+    "zero_current_stable_counter_endpoint_fraction": 0.6480040770986608,
+    "signed_suspend_clock_delta_s": -1.82502688517161e-07,
+    "wakefulness_samples": {
+      "Asleep": 454
+    },
+    "battery_status_samples": {
+      "Charging": 71,
+      "Full": 383
+    },
+    "battery_soc_start_end": [
+      90,
+      99
+    ],
+    "battery_counter_start_end_uah": [
+      11161000,
+      12798000
+    ],
+    "median_usb_w": 0.532098,
+    "apps_cpu_s": {
+      "Bilibili": 1418.7198230000017,
+      "Douyin": 539.4487150000001,
+      "Goodnotes": 1576.3721909999992
+    },
+    "top_processes": [
+      {
+        "name": "com.goodnotesapp",
+        "cpu_s": 1576.3799999999972,
+        "cpu_pct_one_core_elapsed": 5.636653678862903
+      },
+      {
+        "name": "tv.danmaku.bili",
+        "cpu_s": 1066.0299999999993,
+        "cpu_pct_one_core_elapsed": 3.8117978668076398
+      },
+      {
+        "name": "system_server",
+        "cpu_s": 567.59,
+        "cpu_pct_one_core_elapsed": 2.02952857914069
+      },
+      {
+        "name": "com.ss.android.ugc.aweme",
+        "cpu_s": 473.24000000000024,
+        "cpu_pct_one_core_elapsed": 1.6921617801450703
+      },
+      {
+        "name": "teesim",
+        "cpu_s": 431.40999999999957,
+        "cpu_pct_one_core_elapsed": 1.5425904690482286
+      },
+      {
+        "name": "com.coloros.assistantscreen",
+        "cpu_s": 415.8100000000009,
+        "cpu_pct_one_core_elapsed": 1.4868096310584968
+      },
+      {
+        "name": "surfaceflinger",
+        "cpu_s": 325.909999999999,
+        "cpu_pct_one_core_elapsed": 1.1653546736689164
+      },
+      {
+        "name": "com.tencent.mobileqq:MSF",
+        "cpu_s": 301.2599999999996,
+        "cpu_pct_one_core_elapsed": 1.0772137982556482
+      },
+      {
+        "name": "cnss_diag",
+        "cpu_s": 229.88999999999956,
+        "cpu_pct_one_core_elapsed": 0.8220164644526019
+      },
+      {
+        "name": "tv.danmaku.bili:web",
+        "cpu_s": 178.20000000000005,
+        "cpu_pct_one_core_elapsed": 0.6371888031904561
+      },
+      {
+        "name": "tv.danmaku.bili:download",
+        "cpu_s": 173.94000000000008,
+        "cpu_pct_one_core_elapsed": 0.6219563435855666
+      },
+      {
+        "name": "com.oplus.subsys",
+        "cpu_s": 126.56,
+        "cpu_pct_one_core_elapsed": 0.45253992666545517
+      }
+    ],
+    "top_uids": [
+      {
+        "name": "uid:0",
+        "cpu_s": 2803.120646,
+        "cpu_pct_one_core_elapsed": 10.023103757705936
+      },
+      {
+        "name": "com.goodnotesapp",
+        "cpu_s": 1576.3721909999992,
+        "cpu_pct_one_core_elapsed": 5.636625756262663
+      },
+      {
+        "name": "com.android.dynsystem",
+        "cpu_s": 1531.0482680000014,
+        "cpu_pct_one_core_elapsed": 5.474561243062522
+      },
+      {
+        "name": "tv.danmaku.bili",
+        "cpu_s": 1418.7198230000017,
+        "cpu_pct_one_core_elapsed": 5.072909012794314
+      },
+      {
+        "name": "com.ss.android.ugc.aweme",
+        "cpu_s": 539.4487150000001,
+        "cpu_pct_one_core_elapsed": 1.9289039343068433
+      },
+      {
+        "name": "com.coloros.assistantscreen",
+        "cpu_s": 418.6963730000001,
+        "cpu_pct_one_core_elapsed": 1.4971304198207342
+      },
+      {
+        "name": "uid:1082",
+        "cpu_s": 375.0828769999997,
+        "cpu_pct_one_core_elapsed": 1.3411818714526536
+      },
+      {
+        "name": "com.tencent.mobileqq",
+        "cpu_s": 310.0221229999999,
+        "cpu_pct_one_core_elapsed": 1.1085444754036717
+      },
+      {
+        "name": "com.tencent.mm",
+        "cpu_s": 118.30482500000005,
+        "cpu_pct_one_core_elapsed": 0.42302194081597294
+      },
+      {
+        "name": "uid:1036",
+        "cpu_s": 111.64521,
+        "cpu_pct_one_core_elapsed": 0.39920919047052267
+      },
+      {
+        "name": "com.oplus.aiunit",
+        "cpu_s": 71.61493500000006,
+        "cpu_pct_one_core_elapsed": 0.2560731465949065
+      },
+      {
+        "name": "com.oplus.dmp",
+        "cpu_s": 60.94788399999999,
+        "cpu_pct_one_core_elapsed": 0.2179310284116203
+      }
+    ]
+  },
+  "after_first_full": {
+    "requested_lo_boottime_s": 17297.601766838,
+    "requested_hi_boottime_s": 40869.015762325,
+    "samples": 383,
+    "from_seq": 201,
+    "to_seq": 583,
+    "coverage_s": 23571.413995486997,
+    "coverage_fraction": 1.0,
+    "mean_usb_w": 0.6557384553050598,
+    "usb_wh_over_coverage": 4.2935229452101975,
+    "zero_current_stable_counter_endpoint_fraction": 0.7688323818143129,
+    "signed_suspend_clock_delta_s": -3.6500308908671286e-07,
+    "wakefulness_samples": {
+      "Asleep": 383
+    },
+    "battery_status_samples": {
+      "Full": 383
+    },
+    "battery_soc_start_end": [
+      100,
+      99
+    ],
+    "battery_counter_start_end_uah": [
+      12828000,
+      12798000
+    ],
+    "median_usb_w": 0.467922,
+    "apps_cpu_s": {
+      "Bilibili": 1193.9646000000005,
+      "Douyin": 454.7279550000002,
+      "Goodnotes": 1339.3474519999997
+    },
+    "top_processes": [
+      {
+        "name": "com.goodnotesapp",
+        "cpu_s": 1339.3399999999986,
+        "cpu_pct_one_core_elapsed": 5.682051998477604
+      },
+      {
+        "name": "tv.danmaku.bili",
+        "cpu_s": 896.9099999999997,
+        "cpu_pct_one_core_elapsed": 3.80507508022948
+      },
+      {
+        "name": "system_server",
+        "cpu_s": 459.69,
+        "cpu_pct_one_core_elapsed": 1.9502012059523142
+      },
+      {
+        "name": "com.ss.android.ugc.aweme",
+        "cpu_s": 398.32,
+        "cpu_pct_one_core_elapsed": 1.6898434691964712
+      },
+      {
+        "name": "teesim",
+        "cpu_s": 362.2299999999999,
+        "cpu_pct_one_core_elapsed": 1.5367342836087508
+      },
+      {
+        "name": "com.coloros.assistantscreen",
+        "cpu_s": 327.68000000000023,
+        "cpu_pct_one_core_elapsed": 1.3901584353944065
+      },
+      {
+        "name": "surfaceflinger",
+        "cpu_s": 271.9000000000001,
+        "cpu_pct_one_core_elapsed": 1.1535158648185395
+      },
+      {
+        "name": "com.tencent.mobileqq:MSF",
+        "cpu_s": 255.2100000000003,
+        "cpu_pct_one_core_elapsed": 1.0827097604278768
+      },
+      {
+        "name": "cnss_diag",
+        "cpu_s": 173.78999999999985,
+        "cpu_pct_one_core_elapsed": 0.7372913650121874
+      },
+      {
+        "name": "tv.danmaku.bili:web",
+        "cpu_s": 149.9700000000001,
+        "cpu_pct_one_core_elapsed": 0.6362367570681737
+      },
+      {
+        "name": "tv.danmaku.bili:download",
+        "cpu_s": 146.59000000000006,
+        "cpu_pct_one_core_elapsed": 0.621897354261676
+      },
+      {
+        "name": "com.oplus.subsys",
+        "cpu_s": 119.93,
+        "cpu_pct_one_core_elapsed": 0.5087942540187106
+      }
+    ],
+    "top_uids": [
+      {
+        "name": "uid:0",
+        "cpu_s": 2264.713607999999,
+        "cpu_pct_one_core_elapsed": 9.607881853984674
+      },
+      {
+        "name": "com.goodnotesapp",
+        "cpu_s": 1339.3474519999997,
+        "cpu_pct_one_core_elapsed": 5.682083613042614
+      },
+      {
+        "name": "com.android.dynsystem",
+        "cpu_s": 1261.8116310000019,
+        "cpu_pct_one_core_elapsed": 5.353143562968218
+      },
+      {
+        "name": "tv.danmaku.bili",
+        "cpu_s": 1193.9646000000005,
+        "cpu_pct_one_core_elapsed": 5.065307495887171
+      },
+      {
+        "name": "com.ss.android.ugc.aweme",
+        "cpu_s": 454.7279550000002,
+        "cpu_pct_one_core_elapsed": 1.929150092934869
+      },
+      {
+        "name": "com.coloros.assistantscreen",
+        "cpu_s": 330.571731,
+        "cpu_pct_one_core_elapsed": 1.4024263926775524
+      },
+      {
+        "name": "com.tencent.mobileqq",
+        "cpu_s": 262.58199599999995,
+        "cpu_pct_one_core_elapsed": 1.1139849143130494
+      },
+      {
+        "name": "com.tencent.mm",
+        "cpu_s": 100.21387400000006,
+        "cpu_pct_one_core_elapsed": 0.4251500313862677
+      },
+      {
+        "name": "uid:1036",
+        "cpu_s": 91.93997000000003,
+        "cpu_pct_one_core_elapsed": 0.39004859877138864
+      },
+      {
+        "name": "uid:1010",
+        "cpu_s": 44.90993700000002,
+        "cpu_pct_one_core_elapsed": 0.19052712327142748
+      },
+      {
+        "name": "com.oplus.dmp",
+        "cpu_s": 44.05647200000001,
+        "cpu_pct_one_core_elapsed": 0.1869063604263838
+      },
+      {
+        "name": "uid:1082",
+        "cpu_s": 42.41691800000001,
+        "cpu_pct_one_core_elapsed": 0.1799506724888086
+      }
+    ]
+  },
+  "first_full_wall_time": "2026-11-17T02:53:16+08:00",
+  "limits": [
+    "Only consecutive, same-boot intervals <=180s fully inside each phase are integrated.",
+    "Launch overhead and concurrent background apps are included; no standardized playback or writing.",
+    "USB input includes conversion losses and any battery charging.",
+    "Two stable zero-current endpoints cannot rule out battery participation between samples.",
+    "CPU time does not measure per-app watts. Near-zero suspend delta is subject to clock precision."
+  ]
+}

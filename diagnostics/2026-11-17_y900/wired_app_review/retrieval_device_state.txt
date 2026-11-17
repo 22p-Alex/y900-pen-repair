@@ -1,0 +1,19 @@
+2026-11-17T11:42:49+08:00
+9bee8c87-1446-49bd-abae-5763cfa2456f
+status=complete
+pid=29590
+phase=3
+package=com.goodnotesapp
+foreground_misses=0
+restore_failures=0
+exit_code=0
+ended_at=2026-11-17T01:39:12+08:00
+status=complete
+samples=584
+failed_samples=0
+2026-11-17T09:26:08+08:00
+0
+1800000
+  mWakefulness=Awake
+  mStayOn=false
+mWakefulness=1

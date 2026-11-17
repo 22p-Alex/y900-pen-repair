@@ -1,0 +1,17 @@
+{
+  "retrieved_at": "2026-11-17T11:42:46.426899+08:00",
+  "serial": "HA2Q67G1",
+  "port": 5037,
+  "archives": {
+    "y900_app_cycle_apps_20261116": {
+      "path": "/Users/22p/Documents/ChatGPT/Andriod/diagnostics/2026-11-17_y900/wired_app_review/y900_app_cycle_apps_20261116.tar",
+      "bytes": 46080,
+      "sha256": "ee4d9b42581df7ce45fec4b10b12b6e6bd6fb790dfeaa9ccadc1a5219ddbd779"
+    },
+    "y900_overnight_wired_20261116": {
+      "path": "/Users/22p/Documents/ChatGPT/Andriod/diagnostics/2026-11-17_y900/wired_app_review/y900_overnight_wired_20261116.tar",
+      "bytes": 141019136,
+      "sha256": "3879f03a125dbdbfa07ce9273120f569418b88d5a879c190d0d777a025f36f6c"
+    }
+  }
+}

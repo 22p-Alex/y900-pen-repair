@@ -1,0 +1,4 @@
+*.tar
+overall/
+power_timeline.png
+__pycache__/

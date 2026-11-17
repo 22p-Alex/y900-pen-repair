@@ -77,3 +77,5 @@ Fable007正式通过阶段1无广播候选和阶段2安装单元；008声明用�
 2026-11-17按013恢复无线ADB，确认HA2Q67G1且现网不变；049–054完成入口移除暂存/check、独立备份/拉回三项核验、BusyBox ash install，rc0。service26d2e794…已上盘，mode755/root及context保持；boot8af470b3…，launcher3251/controller8188/BLE31332的PID/starttime不变；READY/DOCKED/link5/allowed=true、Hall stopped、无disable/stop，前后真实笔ACL加密/HOGP正常，mark1951后0派发。055实机送审，冷启动尚未验证；阶段4待此审核后按3/7/6/1/2/4/5/9/8执行。
 
 2026-11-17读取014并发056 ACK：阶段3文件安装实机通过，无重启/派发；阶段4按013开始第3项连续取放准备。先只读基线和日志偏移，再开有界采集，用户三轮取放结果尚未请求或获得。
+
+2026-11-17阶段4第3项三轮取放，用户确认三轮全部正常；原生显示→关闭1399/4513/4511ms，第一轮取笔观察→关闭232ms；三次ALREADY_BONDED、0派发，READY/DOCKED/link5/allowed=true及笔真实加密ACL保持。180秒完整采集结束并恢复原缓冲，059结束INFO、060送审。实现未改；下一项7准备中。

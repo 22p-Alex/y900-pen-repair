@@ -1,0 +1,2 @@
+# The Windows source is a byte-exact reference fixture; retain its original CRLF.
+nativebridge_revision/original/local/penfix/compat/NativeBridge.java -text whitespace=cr-at-eol

@@ -1,0 +1,16 @@
+{
+  "production_source_sha256": "43cfa8a3329c37e900748f4b1d2409fb903db764416566cd4dda7cd597e2e6bd",
+  "apk_sha256": "ec30728fcea4e5138c4cfd3195b0d6503e0c9e1e8e11b5a24152f829df94bd29",
+  "classes2_sha256": "b8bd9c42b689b566161581f5d8a0868afea19534160995beff2f89eedbffa765",
+  "other_entries_identical": true,
+  "only_changed": [
+    "assets/xposed_init"
+  ],
+  "signature_sdk37_verified": true,
+  "zip_alignment_verified": true,
+  "independent_acceptance": {
+    "passed": 14,
+    "failed": 0
+  },
+  "script_sha256": "ad0548b7d4ee4684c940c0d6afa0cb0a140889cf9c439ed56362fd353e94af3b"
+}

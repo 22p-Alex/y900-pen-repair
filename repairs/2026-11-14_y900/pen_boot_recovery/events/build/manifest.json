@@ -1,0 +1,20 @@
+{
+  "artifact": "/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-14_y900/pen_boot_recovery/events/boot-events.dex",
+  "sha256": "890d5ef8fd1ca72a21a6dadb37084c20e8ad0b640bc67cc43f8b8c4f4ee627e6",
+  "size": 20016,
+  "min_api": 26,
+  "target_sdk": 37,
+  "java": "Corretto 11.0.31, --release 8",
+  "d8": "8.3.37",
+  "tools": {
+    "android.jar": "84072541cbb711eff89f7277100ff854929a446dba7ceb1b195c340e0b4fd3cb",
+    "r8.jar": "59753e70a74f918389cc87f1b7d66b5c0862932559167425708ded159e3de439"
+  },
+  "sources": {
+    "src/penfix/boot/EventGate.java": "f244e639e1f6b294f1b9bfb00042441dcb0b15448264e49974d43ea270513829",
+    "src/penfix/boot/NativeBootEvents.java": "1b48d1004c8958bf397cf250170a892e446f1a29c3e60a18ab3514758bba1fbc",
+    "src/penfix/boot/RecoveryResult.java": "fa2f02d33103cbe97cb1b4ae0cac06edcab188a8b02eb44fae83f61f4087889d",
+    "test/penfix/boot/EventGateTest.java": "e9c106deee095f96382b887a4a7ddcf6cd3cbf79f09eb5ba2855fe7b868bf611"
+  },
+  "validation": "PASS EventGate/RecoveryResult: 41 assertions"
+}

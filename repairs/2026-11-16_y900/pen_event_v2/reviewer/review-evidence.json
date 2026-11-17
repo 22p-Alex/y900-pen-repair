@@ -1,0 +1,70 @@
+{
+  "review_date": "2026-11-17",
+  "verdict": "changes_required",
+  "production_source_unchanged": true,
+  "device_operations_performed": false,
+  "input_source_sha256": "4ca30b476dafb219cccc255ea6d9f04513e89869e7378a933e58c7e14b42893f",
+  "input_apk_sha256": "d4f8f0f908c42765fb5ba8bbd3b4ccaf5369206526cd57abe08b2bf8b01efdcb",
+  "apk_entries": [
+    {
+      "entry": "AndroidManifest.xml",
+      "before_sha256": "5231797f37c0f3668862b92b0f698532f6df714ec2474bf08b132067afa956eb",
+      "after_sha256": "5231797f37c0f3668862b92b0f698532f6df714ec2474bf08b132067afa956eb",
+      "identical": true
+    },
+    {
+      "entry": "resources.arsc",
+      "before_sha256": "1fa3cb291285348ec1b33c85e7317d989467707f4791c4e5302f2d312d1e18c8",
+      "after_sha256": "1fa3cb291285348ec1b33c85e7317d989467707f4791c4e5302f2d312d1e18c8",
+      "identical": true
+    },
+    {
+      "entry": "classes.dex",
+      "before_sha256": "79a1f9388679d9ea0d3a4342f11afd1ae53cb2f7e841fc4a3151285d37125175",
+      "after_sha256": "79a1f9388679d9ea0d3a4342f11afd1ae53cb2f7e841fc4a3151285d37125175",
+      "identical": true
+    },
+    {
+      "entry": "assets/xposed_init",
+      "before_sha256": "90ef4d5f907c8aade6760269b6e6659984a58f33e8a2210315887c295e3cdebb",
+      "after_sha256": "01b407a0962a8da1ed7e3762d6d59eccde985215781d2eadb800bff09be541eb",
+      "identical": false
+    },
+    {
+      "entry": "META-INF/COMPAT.SF",
+      "before_sha256": "877a06396492cb240dc17dbff28d0084d94763e6d3a92b8bf18a7d83b72426fa",
+      "after_sha256": "877a06396492cb240dc17dbff28d0084d94763e6d3a92b8bf18a7d83b72426fa",
+      "identical": true
+    },
+    {
+      "entry": "META-INF/COMPAT.RSA",
+      "before_sha256": "a4293808984d2e9cc07afbb350494d6f23892ec47be8e96bd0fe6c3df5d0b544",
+      "after_sha256": "a4293808984d2e9cc07afbb350494d6f23892ec47be8e96bd0fe6c3df5d0b544",
+      "identical": true
+    },
+    {
+      "entry": "META-INF/MANIFEST.MF",
+      "before_sha256": "6394d069411ef3061437c4a58303c13ecf32b024e56f0f4a6682926b400314ff",
+      "after_sha256": "6394d069411ef3061437c4a58303c13ecf32b024e56f0f4a6682926b400314ff",
+      "identical": true
+    }
+  ],
+  "apk_added": [
+    "classes2.dex"
+  ],
+  "apk_removed": [],
+  "review_cases": {
+    "before": {
+      "passed": 5,
+      "failed": 2,
+      "log_sha256": "bc597afd6d14217e79cf6a2369358d31a72e0d79a3c4ebbc9c5683ec9e1d6640"
+    },
+    "after": {
+      "passed": 0,
+      "failed": 7,
+      "log_sha256": "5e174da962d86a191974debea5e066c5e08cb8751d62585f85514503020b0637"
+    }
+  },
+  "review_source_sha256": "9ddfdc5d7f12e7d5b27847f45cb290ba0c0a1533c7bc3dc1a1a298c57a98e58d",
+  "report_sha256": "3132535b092d6f9a537d051968438b50c1ed6b007f423173f732c01ed90b54d6"
+}

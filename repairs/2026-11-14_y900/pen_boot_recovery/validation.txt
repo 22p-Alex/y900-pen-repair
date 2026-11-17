@@ -1,0 +1,20 @@
+test_bt_off_wait_no_files_and_on_event_resumes (__main__.RecoveryTests) ... ok
+test_complete_line_checkpoint_excludes_pending_record (__main__.RecoveryTests) ... ok
+test_concurrent_events_share_real_nonblocking_flock (__main__.RecoveryTests) ... ok
+test_fifteen_seconds_since_error (__main__.RecoveryTests) ... ok
+test_guard_delays_and_exact_term_then_ready (__main__.RecoveryTests) ... ok
+test_invalid_state_stops_without_resetting_budget (__main__.RecoveryTests) ... ok
+test_no_error_or_link_proof_never_schedules_timer (__main__.RecoveryTests) ... ok
+test_old_boot_pid_disabled_stop_owner_reuse (__main__.RecoveryTests) ... ok
+test_probe_read_only_even_no_context_or_existing_budget (__main__.RecoveryTests) ... ok
+test_ready_immediate_and_bounded_handoff_failure (__main__.RecoveryTests) ... ok
+test_real_stat_parser (__main__.RecoveryTests) ... ok
+test_repeated_events_two_attempt_cap_and_cooldown (__main__.RecoveryTests) ... ok
+test_retire_command_group_timeout_argument_boundary (__main__.RecoveryTests) ... ok
+test_retire_stop_kill_without_double_dash (__main__.RecoveryTests) ... ok
+test_service_group_cleanup_and_checkpoint (__main__.RecoveryTests) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 7.514s
+
+OK

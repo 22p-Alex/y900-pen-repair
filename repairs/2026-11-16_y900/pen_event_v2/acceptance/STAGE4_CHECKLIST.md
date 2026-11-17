@@ -34,7 +34,7 @@
 
 ```sh
 python3 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/reviewer/collect_pairing_evidence.py \
-  --adb /Users/22p/Documents/ChatGPT/Andriod/.tools/platform-tools/adb \
+  --adb /Users/22p/Documents/ChatGPT/Andriod-pen/.tools/platform-tools/adb \
   --serial HA2Q67G1 \
   --out /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item-N-unique \
   --seconds 180

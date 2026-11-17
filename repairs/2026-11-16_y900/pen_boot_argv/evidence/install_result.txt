@@ -1,0 +1,9 @@
+BACKUP /data/adb/pen_controller_boot_argv/20261116_143636
+f1ad3a091e4d9d3140e62cf68d2972d6250e7693aab7c015b96c4dc0254cf009  /data/adb/modules/pen_controller/recover-native-boot.sh
+0f9f6532be7e39b771ed48bdaa1827b6d021e78b5ebd25b8a6d24be7f189178f  /data/adb/modules/pen_controller/module.prop
+da8bc692206b1d8fa219c9b92aac91ed4147b174954c13e9c96679c6ec0e170f  /data/adb/modules/pen_controller/service.sh
+071801d451db85347f0457139940ea6e92fae6e38f84a63d9918c4cd5c1bc68d  /data/adb/modules/pen_controller/controller.dex
+479b8cab2a3d0b3b3a960034c4b1a533e512c5364ec2af2b2b260c1895d02105  /data/adb/modules/pen_controller/adapter.apk
+890d5ef8fd1ca72a21a6dadb37084c20e8ad0b640bc67cc43f8b8c4f4ee627e6  /data/adb/modules/pen_controller/boot-events.dex
+aadcc7d397521555c09e943a9f9968991d40bfb09172aa0ebd1f548323d64852  /data/adb/modules/pen_controller/retire-hall.sh
+NATIVE_BOOT_RESULT state=wait delay_ms=0 reason=probe_only mode=probe owner=8465 owner_start=1872 context=1 ble=11668 ble_start=2930 state_pid=6645 ready=0 ready_candidate=0 error_ms=30209 attempts=0 link=unproven

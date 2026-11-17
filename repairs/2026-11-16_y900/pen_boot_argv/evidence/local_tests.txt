@@ -1,0 +1,24 @@
+Command: python3 repairs/2026-11-16_y900/pen_boot_argv/tests/verify.py
+Exit code: 0
+Captured final stdout/stderr chunk follows (earlier progress was emitted separately).
+ok
+test_guard_delays_and_exact_term_then_ready (previous_pen_recovery_tests.RecoveryTests) ... ok
+test_invalid_state_stops_without_resetting_budget (previous_pen_recovery_tests.RecoveryTests) ... ok
+test_no_error_or_link_proof_never_schedules_timer (previous_pen_recovery_tests.RecoveryTests) ... ok
+test_old_boot_pid_disabled_stop_owner_reuse (previous_pen_recovery_tests.RecoveryTests) ... ok
+test_probe_read_only_even_no_context_or_existing_budget (previous_pen_recovery_tests.RecoveryTests) ... ok
+test_ready_immediate_and_bounded_handoff_failure (previous_pen_recovery_tests.RecoveryTests) ... ok
+test_real_stat_parser (previous_pen_recovery_tests.RecoveryTests) ... ok
+test_repeated_events_two_attempt_cap_and_cooldown (previous_pen_recovery_tests.RecoveryTests) ... ok
+test_retire_command_group_timeout_argument_boundary (previous_pen_recovery_tests.RecoveryTests) ... ok
+test_retire_stop_kill_without_double_dash (previous_pen_recovery_tests.RecoveryTests) ... ok
+test_service_group_cleanup_and_checkpoint (previous_pen_recovery_tests.RecoveryTests) ... ok
+test_captured_boot_failure_rejected_before_and_recovered_after (__main__.CapturedArgvTests) ... ok
+test_new_helper_shell_syntax (__main__.CapturedArgvTests) ... ok
+test_nonempty_extra_arguments_and_inexact_names_are_rejected (__main__.CapturedArgvTests) ... ok
+test_only_empty_padding_is_accepted_with_fresh_ready (__main__.CapturedArgvTests) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 9.409s
+
+OK

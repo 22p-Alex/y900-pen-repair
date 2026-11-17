@@ -13,7 +13,7 @@
 ## boot_id映射的来源和限度
 
 三份boot.json由sink任务原始采集，位于其工作树：
-`/Users/22p/Documents/ChatGPT/Andriod/.worktrees/y900-color-sink-v121/diagnostics/2026-11-16_y900/color_rootfix/acceptance_1_2_1/`。
+`/Users/22p/Documents/ChatGPT/Andriod-color/diagnostics/2026-11-16_y900/color_rootfix/acceptance_1_2_1/`。
 
 已只读复制到`handoff/evidence/sink-three-boots/`，每份源绝对路径及哈希记录在three-boots-index.json。笔launcher/controller/native日志是跨boot累计日志，每一行没有boot_id。映射按已确认的三次重启顺序、最新三次BOOT_ENTRY及COORDINATOR_READY分段建立；第三段与当前native-boot-context中的8af470b3/owner8188/start1772一致。
 

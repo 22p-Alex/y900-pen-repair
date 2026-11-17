@@ -1,0 +1,6 @@
+id=pen_controller
+name=Y900 完整手写笔桥接
+version=1.0.14-boot-argv
+versionCode=38
+author=Local device repair
+description=TB522FU / ColorOS 17: unified GATT, native battery card, gestures, Notes eraser and feedback, Goodnotes feedback. Requires active Vector runtime; preserves ROM battery collector. Includes original TB522FU 38_new touch firmware 0x14 with owned reversible overlay.

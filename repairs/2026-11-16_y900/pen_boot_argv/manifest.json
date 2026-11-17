@@ -1,0 +1,24 @@
+{
+  "time": "2026-11-16T14:36:37.560400+08:00",
+  "serial": "HA2Q67G1",
+  "boot_id": "1b7802f5-524f-4309-a23e-99bb83554ba0",
+  "owner_pid": "8465",
+  "owner_start_ticks": "1872",
+  "device_backup": "/data/adb/pen_controller_boot_argv/20261116_143636",
+  "device_stage": "/data/local/tmp/pen-boot-argv-20261116_143636",
+  "changed": [
+    {
+      "path": "/data/adb/modules/pen_controller/recover-native-boot.sh",
+      "before_sha256": "9b1d6646ae26d65ec3924eb2561cbe64cf4327eb7ca28fdccd02126d1cdf23b7",
+      "after_sha256": "f1ad3a091e4d9d3140e62cf68d2972d6250e7693aab7c015b96c4dc0254cf009"
+    },
+    {
+      "path": "/data/adb/modules/pen_controller/module.prop",
+      "before_sha256": "7be582f7192d822d090b82259ff59f4e08c7426483c5a8941e3f6dc516fb66aa",
+      "after_sha256": "0f9f6532be7e39b771ed48bdaa1827b6d021e78b5ebd25b8a6d24be7f189178f"
+    }
+  ],
+  "module_archive_sha256": "eb8c3d1f86174079c8b9146b8b8f2a92189543f5b1e014e8131b7ce7a425750e",
+  "module_archive_bytes": 4708352,
+  "rollback": "/data/adb/pen_controller_boot_argv/20261116_143636/rollback.sh"
+}

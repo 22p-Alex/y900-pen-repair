@@ -1,0 +1,27 @@
+{
+  "service.sh": {
+    "before_sha256": "da8bc692206b1d8fa219c9b92aac91ed4147b174954c13e9c96679c6ec0e170f",
+    "after_sha256": "da8bc692206b1d8fa219c9b92aac91ed4147b174954c13e9c96679c6ec0e170f",
+    "unchanged": true
+  },
+  "controller.dex": {
+    "before_sha256": "071801d451db85347f0457139940ea6e92fae6e38f84a63d9918c4cd5c1bc68d",
+    "after_sha256": "071801d451db85347f0457139940ea6e92fae6e38f84a63d9918c4cd5c1bc68d",
+    "unchanged": true
+  },
+  "adapter.apk": {
+    "before_sha256": "479b8cab2a3d0b3b3a960034c4b1a533e512c5364ec2af2b2b260c1895d02105",
+    "after_sha256": "479b8cab2a3d0b3b3a960034c4b1a533e512c5364ec2af2b2b260c1895d02105",
+    "unchanged": true
+  },
+  "boot-events.dex": {
+    "before_sha256": "890d5ef8fd1ca72a21a6dadb37084c20e8ad0b640bc67cc43f8b8c4f4ee627e6",
+    "after_sha256": "890d5ef8fd1ca72a21a6dadb37084c20e8ad0b640bc67cc43f8b8c4f4ee627e6",
+    "unchanged": true
+  },
+  "retire-hall.sh": {
+    "before_sha256": "aadcc7d397521555c09e943a9f9968991d40bfb09172aa0ebd1f548323d64852",
+    "after_sha256": "aadcc7d397521555c09e943a9f9968991d40bfb09172aa0ebd1f548323d64852",
+    "unchanged": true
+  }
+}

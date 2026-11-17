@@ -8,3 +8,22 @@ device_bin/
 surfaceflinger
 __pycache__/
 *.pyc
+
+# Raw local diagnostics and generated artifacts
+*.apk
+*.dex
+*.jar
+*.class
+*.jks
+*.log
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.elf
+*.so
+*.bin
+diagnostics/**/*.txt
+diagnostics/**/*.xml
+diagnostics/**/*.json
+diagnostics/**/*.csv

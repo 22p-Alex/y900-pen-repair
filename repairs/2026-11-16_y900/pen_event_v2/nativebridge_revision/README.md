@@ -1,6 +1,6 @@
 # NativeBridge 第一层返工交付
 
-2026-11-17 新增结构化原因分离及诊断补充：`dependency_reason` 保存依赖/生命周期原因，`dependency_reason_elapsed_ms` 记录其最近更新的单调时刻，`request_reason` 保存最近单次请求状态，旧 `reason` 保持最近一次写入语义。真实 bond=NONE / BONDING 分别诊断为 `target_pen_unpaired` / `target_pen_bonding`。此次仅离线修改和构建，尚未部署；源码和配置由主代理核对后独立提交，正式阶段2审核等待阶段1审核通过。最新产物、测试和字段定义见 [本次报告](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/evidence/reason-details/REPORT.md)。`evidence/reason-split/` 是首轮字段分离的历史记录，以下原交付时间、哈希和安装说明为此前第一层返工的历史记录。
+2026-11-17 新增结构化原因分离及诊断补充：`dependency_reason` 保存依赖/生命周期原因，`dependency_reason_elapsed_ms` 记录其最近更新的单调时刻，`request_reason` 保存最近单次请求状态，旧 `reason` 保持最近一次写入语义。真实 bond=NONE / BONDING 分别诊断为 `target_pen_unpaired` / `target_pen_bonding`。此次仅离线修改和构建，尚未部署；源码和配置由主代理核对后独立提交，按 Fable 004 指示，阶段2与阶段1分开正式送审；诊断候选尚未部署。最新产物、测试和字段定义见 [本次报告](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/nativebridge_revision/evidence/reason-details/REPORT.md)。`evidence/reason-split/` 是首轮字段分离的历史记录，以下原交付时间、哈希和安装说明为此前第一层返工的历史记录。
 
 设备安装与回滚请使用 `../reviewer/device-revision.sh`：先 backup，拉回核验，再 deploy。主代理已完成实机部署；回滚文件与路径已准备，未实际执行回滚。脚本保留模块自身 CE/DE 数据并使用 /data/local/tmp+restorecon 安装。本目录 deploy.sh/rollback.sh 是早期离线模板，仍保留在本地供审阅，未纳入本版 Git 提交；其直接模块路径安装在设备上已被 SELinux 拒绝。
 

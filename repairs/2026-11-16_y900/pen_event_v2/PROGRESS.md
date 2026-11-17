@@ -61,3 +61,5 @@ Fable007正式通过阶段1无广播候选和阶段2安装单元；008声明用�
 2026-11-17用户选择“现在重启笔服务并验证”。首个执行请求因自动审批超时未运行，允许一次重试成功；实际TERM仅一次。15:56:33左右boot8af470b3…旧BLE14492/start6053退出，系统拉起新31332/start82383，1.234秒采样已READY且dependency_reason/dependency_reason_elapsed_ms/request_reason出现。控制器8188/DOCKED/link5/allowed=true、Hall stopped、UID10354/scope cmp0保持；蓝牙前后目标AC:79均LE ACL Y、Encryption keySize16；未重启平板/蓝牙/控制器、未触发配对/改bond。040等用户物理确认。Fable010通过阶段1实机，接受锁/激活范围/阶段3归因，要求按sink三次boot补证据后决定入口；041已ACK，入口不改。
 
 2026-11-17阶段2用户再次确认“都正常，弹窗会自动关闭”；真实取放/书写日志及新JSON request_reason=request_displayed，READY保持，无DELEGATE_DISPATCHING。042已发阶段2实机审核请求，设备端安装与激活完成；完整阶段4（未配对、冷启动、蓝牙开关等）未执行。
+
+2026-11-17按010完成sink三次boot证据整理（stage3_audit/SINK_THREE_BOOTS.md）：三轮早期入口都Not found/255，BLE12802/10497/14492分别于46.48/28.01/60.53秒启动，原生READY48.005/29.349/62.071秒，三轮ALREADY_BONDED且0派发。第三轮am_proc_start明确android bound-service；前两轮events原件缺失，密钥负证据有限。建议按010第一分支独立移除失效入口，保持阶段2APK哈希，其余service逻辑不变；尚未修改或安装入口变更，等Fable回复。关闭区段closeProfileProxy NPE/getprop缺失另记录，不并入当前修改。

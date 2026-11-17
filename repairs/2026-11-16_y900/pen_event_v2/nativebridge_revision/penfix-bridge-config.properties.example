@@ -1,0 +1,4 @@
+# Optional native app files-dir configuration. Read once per process.
+# Default when absent is 5000ms. This value is provisional, without device latency evidence.
+# This file is an example and is not automatically deployed.
+request_ttl_ms=5000

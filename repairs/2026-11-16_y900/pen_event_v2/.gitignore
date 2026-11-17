@@ -1,0 +1,32 @@
+# Local inputs, failed baseline and downloaded toolchain remain outside source control.
+/inbox/
+/toolchain/
+/nativebridge/
+**/.build/
+**/build/
+**/out/
+**/keys/
+**/evidence/
+**/test-src/
+**/__pycache__/
+/nativebridge_revision/harness-runtime/stubs/
+/nativebridge_revision/harness-runtime/fixtures/
+/nativebridge_revision/build_manifest.json
+/nativebridge_revision/delivery_manifest.json
+/nativebridge_revision/*SHA256SUMS.txt
+# Offline templates lack the reviewed CE/DE backup and Android install path.
+/nativebridge_revision/deploy.sh
+/nativebridge_revision/rollback.sh
+/reviewer/device-before-readonly/
+/reviewer/device-revision-deploy/
+/reviewer/acceptance-*/
+/reviewer/classes/
+/reviewer/*.txt
+*.apk
+*.jar
+*.dex
+*.class
+*.jks
+*.zip
+*.tar
+*.log

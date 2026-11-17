@@ -51,3 +51,7 @@ Fable007正式通过阶段1无广播候选和阶段2安装单元；008声明用�
 2026-11-17 15:28阶段1用户确认“都正常，弹窗会自动关闭”；真实取放日志有REAL_INPUT及新吸附ALREADY_BONDED，无DELEGATE_DISPATCHING，bridge request_displayed/READY。021已发实机审核请求。阶段2stage/backup均尚不存在，无残留安装需接管；按最新用户指令，阶段1确认正常后继续阶段2，宿主激活方式另询问。
 
 2026-11-17阶段2暂存/check通过；首次backup在system sh下因FD8未继承而flock EBADF停止，仅创建空锁文件，备份及现网未改。026实机验证BusyBox ash取锁成功、双实例互斥及释放后重取，027记录用显式busybox sh执行同一审核脚本，脚本/产物哈希不变；操作README已补解释器约束。
+
+2026-11-17 15:32用户授权的sink任务请求独占HA2Q67G1约10分钟/三次重启，已确认让出并停止所有设备操作（028）；阶段2尚无备份/现网替换。仅继续离线阶段3。对方通知恢复后须重新只读核对设备boot_id及模块基线。
+
+2026-11-17阶段3只读审计完成，报告stage3_audit/README.md：实际ROM services.jar固定6c651b…提取10类，确认第二次boot-entry早于controller18.34秒而用户UNLOCKING约20.3秒，Direct Boot unaware的CoreService被解析过滤，返回null/-1即Not found/255；该次BLE后续成功来源不能唯一归ODM。第一次ODM确实调用过但丢弃输出，观察到81.05秒仍无BLE，人工启动后97.5秒PID15535/READY；具体失败码不补造。HidHostMonitor无效root广播之外，仍有profile ServiceListener、直接Binder read及亮屏3秒/息屏30秒兜底，还有物理/触笔/wake期限触发；查询资格、恢复及唤醒前检查已审。只读结论送Fable决定开机入口，不改service/HID/boot-events。sink任务仍独占设备，阶段2没有继续安装。

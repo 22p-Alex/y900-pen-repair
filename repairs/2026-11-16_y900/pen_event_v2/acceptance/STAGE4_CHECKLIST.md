@@ -9,8 +9,8 @@
 | 1 已配对、冷启动、笔在位 | 保持吸附，同意一次整机重启；启动后解锁，先保持笔不动观察约 90 秒，再按提示写两笔 | 计划保持 bond；整机重启，可能暴露旧密钥问题 | COORDINATOR_READY、ALREADY_BONDED，0 次 DELEGATE_DISPATCHING，最终 READY/连接正常；新 boot 无 BOOT_ENTRY 调用。原验收目标包含不用额外取放即出现并自动关闭电量弹窗，须单独核对，不能由 READY 推定弹窗出现 |
 | 2 已配对、冷启动、笔不在位 | 取下笔，同意一次重启；解锁后先等宿主 READY，再吸附并写字 | 计划保持 bond；整机重启 | 初始 UNDOCKED，真实吸附后 ALREADY_BONDED，0 派发；request_displayed 或已证明的厂商显示路径，约 4.5 秒自动关闭；新 boot 无 BOOT_ENTRY 调用 |
 | 3 连续取放 | READY 后做三轮取下/吸附；一轮弹出后立即取下，一轮保持吸附至少 6 秒，穿插写字 | 不改 bond；不重启 | 每轮真实边沿，已配对 0 派发；吸附弹窗、取下立即关闭、保持时约 4.5 秒关闭，无重复弹窗，书写/振动正常 |
-| 4 取消配对后重新吸附并确认 | 单独同意改变配对；在系统设置取消这支笔配对，取下等 5 秒再吸附；系统弹框时本人点配对，READY 后再取放验证弹窗 | 有意 BONDED→NONE→BONDING→BONDED；不重启 | 真实边沿产生 REQUEST_KNOWN、DELEGATE_DISPATCHING/ACCEPTED，记录 edge_to_dispatch_ms；蓝牙栈 UID10339 的 createBond 与用户确认时间，查询到 PAIRING_SUCCEEDED，最终 READY。及时确认时核对原吸附弹窗；超过桥接 5 秒 TTL 时记录 request_expired，并用新的真实取放验证显示，不假称旧请求延长 |
-| 5 配对框不确认、超时后再次吸附 | 再次单独同意取消配对；吸附弹框后先不点，等待本轮 45 秒结束及系统实际回 NONE，再取下等 5 秒吸附，看到新框后确认 | 有意取消配对并再次配对；不重启 | 进入 BONDING 后不重发；45 秒仍 BONDING 记 ROUND_DEADLINE_WHILE_BONDING，不能记成用户拒绝；观察到回 NONE 才记 QUERY_BONDING_RETURNED_NONE。截止后无轮外定时查询/派发；下次真实边沿有且只有新一轮并最终 BONDED。若原系统配对仍在进行，先记录并等结束，不能把 BONDING 中不再弹框算失败 |
+| 4 取消配对后重新吸附并确认 | 单独同意改变配对；在系统设置取消这支笔配对，取下等 5 秒再吸附；系统弹框时本人点配对，READY 后再取放验证弹窗 | 有意 BONDED→NONE→BONDING→BONDED；不重启 | 真实边沿产生 REQUEST_KNOWN、DELEGATE_DISPATCHING/ACCEPTED，记录 dock_to_dispatch_ms；蓝牙栈 UID10339 的 createBond 与用户确认时间，查询到 PAIRING_SUCCEEDED，最终 READY。及时确认时核对原吸附弹窗；超过桥接 5 秒 TTL 时记录 request_expired，并用新的真实取放验证显示，不假称旧请求延长 |
+| 5 配对框不确认、超时后再次吸附 | 再次单独同意取消配对；吸附弹框后先不点，等待本轮 45 秒结束及系统实际回 NONE，再取下等 5 秒吸附，看到新框后确认 | 有意取消配对并再次配对；不重启 | 进入 BONDING 后不重发；45 秒仍 BONDING 记 ROUND_DEADLINE_WHILE_BONDING，不能记成用户拒绝；轮内查询或仍在原吸附会话的真实线圈回调观察到回 NONE 时才记 QUERY_BONDING_RETURNED_NONE；只在蓝牙栈里观察到失败时，不要求协调器一定有该行。截止后无轮外定时查询/派发；下次真实边沿有且只有新一轮并最终 BONDED。若原系统配对仍在进行，先记录并等结束，不能把 BONDING 中不再弹框算失败 |
 | 6 已配对、蓝牙关闭再开启、笔在位 | 确认已配对；保持笔吸附，按提示关闭再开启蓝牙；先保持不动观察恢复，再写字/取放 | 主动断开链路；不取消 bond、不重启整机 | bond 保留；最终 link=5/allowed=true、READY；0 次重新配对派发。自动回连、恢复时间和回连期间异常独立记录；若必须取放才恢复，记原目标未通过，不用后续恢复覆盖失败 |
 | 7 息屏吸附、亮屏 | 已配对且 READY，先息屏后吸附，约 2 秒内亮屏；再一轮息屏吸附等至少 6 秒再亮屏 | 不改 bond；不重启 | 息屏不显示，不持有残留卡片；期限内亮屏可完成待显示请求；超过默认 5000ms TTL 记 request_expired，亮屏不重放旧请求。重新取放可正常显示。分开记录 SHOW_SKIPPED、screen_allowed、request_reason，0 配对派发 |
 | 8 未配对、冷启动、笔一直在位 | 单独同意取消配对和一次重启；取消后保持笔取下，避免在旧 boot 触发新一轮；在关机/重启期间按提示吸附，启动后观察；如有框本人确认，无响应后重新取放恢复 | 有意取消配对并可能重新配对；整机重启 | 在新 boot 初始 DOCKED 按一次边沿处理；蓝牙已开且 NONE 才可派发，蓝牙关则 BLUETOOTH_OFF 结束。静止吸附可能错过笔可连接窗口，按实际 QUERY_NO_BOND_PROGRESS_OBSERVED/QUERY_BONDING_RETURNED_NONE/截止仍BONDING区分；同轮不自动重开。先记录静置结果，再用新边沿恢复，不把后者当成静置通过 |
@@ -22,7 +22,7 @@
 
 第 1 项“从开机一直吸附就自动显示”仍是待验目标。现有桥接源码 `refresh()` 只在 `primed && lastDock==0 && dock==1` 时创建吸附请求；初始读到 dock=1 本身不创建它，厂商的首次显示是否补足须实测。不能把三次 READY 或用户随后重新取放的成功称为这项已通过。此风险提交给 Fable，不在 service 入口移除单元改显示逻辑。
 
-配对协调器一轮 45 秒和桥接显示请求 5 秒是两种独立期限。系统配对超时以系统实际日志为准；协调器期限不会取消 createBond 或撤销用户稍后确认。45 秒后才成功，查询结果可能在后续真实线圈事件/取放才补记 PAIRING_SUCCEEDED。若另加晚确认观察，作为第 5 项的附加子步骤，先再次征得改变 bond 的同意。
+配对协调器一轮 45 秒和桥接显示请求 5 秒是两种独立期限。系统配对超时以系统实际日志为准；协调器期限不会取消 createBond 或撤销用户稍后确认。45 秒后才成功，若仍在同一次吸附会话，后续真实线圈回调查询到 BONDED 可补记 PAIRING_SUCCEEDED；若先取下再吸附，UNDOCKED 会清除旧会话的待结果标志，新会话只记 ALREADY_BONDED，不能称为补记旧轮成功。若另加晚确认观察，作为第 5 项的附加子步骤，先再次征得改变 bond 的同意。
 
 ## 取证、停止与恢复
 

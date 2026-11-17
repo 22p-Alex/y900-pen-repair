@@ -38,7 +38,7 @@ BluetoothAdapterServiceBinder: createBond ... from uid/pid=10339/335
 
 用户之后取笔写字再吸附，但事件发生时前一轮尝试已经结束，新入口仍缺失，没有新的配对请求。用户反馈能写字、无振动、无弹窗。触控书写与BLE反馈/显示的依赖不同，这不证明BLE已连。
 
-下一步使用 PairOnDockProbe：只监听模块发布的物理吸附键，订阅后快照；必须观察新的取笔→吸附，才发一次现有PenAutoPair请求，90秒内未等到事件即退出。它是有期限的诊断，不是生产健康扫描，不改ODM服务或控制器等待策略。
+下一步使用 PairOnDockProbe：通过FileObserver监听控制器status.txt的CLOSE_WRITE/MOVED_TO，再读取物理吸附状态；订阅后快照，必须观察新的取笔→吸附，才发一次现有PenAutoPair请求，90秒内未等到事件即退出。第一版直接用root app_process的SystemContext读取Settings，被框架以未注册应用线程访问provider拒绝；已改为文件事件加正常settings/am CLI。它是有期限的诊断，不是生产健康扫描，不改ODM服务或控制器等待策略。
 
 ## 准备中的生产修改
 

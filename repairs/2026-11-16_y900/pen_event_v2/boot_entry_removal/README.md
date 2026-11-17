@@ -35,7 +35,7 @@ python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v
 
 14 项文件操作模拟通过，覆盖：check 零文件写入、安装/回滚及元数据、候选损坏、现网漂移、候选符号链接、备份不覆盖、缺备份、备份损坏、rename 前 context 失败、rename 失败、rename 后 context 失败可回滚、保留其他版本、保留 disable 标记、锁互斥。测试使用真实脚本的路径替换和 Android 命令 mock；service 文件的实际哈希与替换流程不变。其他三个生产二进制用保持不变的小文件代替，由 mock 提供固定哈希，未执行或模拟蓝牙协议。
 
-`/bin/sh -n` 检查基线、候选与安装脚本通过。模拟不能替代 Android SELinux/BusyBox 实机结果。现网 BusyBox ash 的 FD8 锁继承和互斥已经在前一安装单元实测，见 `handoff/to-fable/026-stage2-lock-probe-intent.md`、`027-stage2-shell-lock-result.md`。务必使用 BusyBox sh，不能改成 `/system/bin/sh`。
+`/bin/sh -n` 检查基线、候选与安装脚本通过。送审后另以标准输入在设备实际 BusyBox ash 上只运行候选和安装脚本的 `sh -n`，两项退出码均为 0，未执行脚本或写设备文件；原始结果见 `evidence/busybox-syntax.json`。模拟不能替代 Android SELinux/BusyBox 实机结果。现网 BusyBox ash 的 FD8 锁继承和互斥已经在前一安装单元实测，见 `handoff/to-fable/026-stage2-lock-probe-intent.md`、`027-stage2-shell-lock-result.md`。务必使用 BusyBox sh，不能改成 `/system/bin/sh`。
 
 源码和配置提交后，用 `prepare.py --for-delivery` 再生成交付；它核对 prepare.py、device-entry-removal.sh、baseline/service.sh 与 HEAD 字节一致，在 out/manifest.json 写明提交、源码及产物哈希。out、原始设备日志、缓存不提交。
 

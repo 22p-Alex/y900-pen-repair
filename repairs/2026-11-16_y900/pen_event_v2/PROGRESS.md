@@ -4,7 +4,7 @@
 
 | 层 | 范围 | 当前状态 | 还需完成 |
 | --- | --- | --- | --- |
-| 第一层 | 原生弹窗桥接：订阅、身份握手、请求保留、生命周期 | 阶段0通过；阶段1加载及物理确认通过；阶段2已安装，宿主待激活 | 阶段1实机待独立审核；阶段2待用户选择宿主激活；阶段3报告已送审，阶段4未完成；旧Remove bond未复现 |
+| 第一层 | 原生弹窗桥接：订阅、身份握手、请求保留、生命周期 | 阶段0通过；阶段1实机审核通过；阶段2安装及宿主激活成功 | 阶段1实机010通过；阶段2已激活待物理确认/独立审核；阶段3归因010接受，补三次boot证据；阶段4未完成；旧Remove bond未复现 |
 | 第二层 | 事件通道：重建、溢出对账、可靠接收 | 设计与现网 dex 往返基线已完成；尚未修改现网控制器 | smali 局部补丁、非目标方法零差异、通道失效/恢复验收 |
 | 第三层 | 去掉固定 tick：屏幕、hall 存活、一次性 deadline | 设计已完成；尚未实施 | 核验唤醒/通知能力，选择 hall 服务事件机制，再改等待策略并测后台与功耗 |
 
@@ -57,3 +57,5 @@ Fable007正式通过阶段1无广播候选和阶段2安装单元；008声明用�
 2026-11-17阶段3只读审计完成，报告stage3_audit/README.md：实际ROM services.jar固定6c651b…提取10类，确认第二次boot-entry早于controller18.34秒而用户UNLOCKING约20.3秒，Direct Boot unaware的CoreService被解析过滤，返回null/-1即Not found/255；该次BLE后续成功来源不能唯一归ODM。第一次ODM确实调用过但丢弃输出，观察到81.05秒仍无BLE，人工启动后97.5秒PID15535/READY；具体失败码不补造。HidHostMonitor无效root广播之外，仍有profile ServiceListener、直接Binder read及亮屏3秒/息屏30秒兜底，还有物理/触笔/wake期限触发；查询资格、恢复及唤醒前检查已审。只读结论送Fable决定开机入口，不改service/HID/boot-events。sink任务仍独占设备，阶段2没有继续安装。
 
 2026-11-17 15:47 sink任务交回设备后只读核对通过，新boot8af470b3…，controller8188/start1772、已配对、DOCKED/link5/allowed=true，原桥接14492/start6053/READY；scope基线正常。BusyBox ash backup成功，非PTY shell只读tar拉回，7项哈希全部通过。15:49:57安装成功：module/installed APK e5930d…、service f019e673…，UID/scope保持，controller不变，无宿主/平板重启。新字段尚未出现在运行中JSON，037请求用户选择只重启BLE宿主或等自然重启；激活尚未执行。031–037保存所有前后INFO与原始证据。
+
+2026-11-17用户选择“现在重启笔服务并验证”。首个执行请求因自动审批超时未运行，允许一次重试成功；实际TERM仅一次。15:56:33左右boot8af470b3…旧BLE14492/start6053退出，系统拉起新31332/start82383，1.234秒采样已READY且dependency_reason/dependency_reason_elapsed_ms/request_reason出现。控制器8188/DOCKED/link5/allowed=true、Hall stopped、UID10354/scope cmp0保持；蓝牙前后目标AC:79均LE ACL Y、Encryption keySize16；未重启平板/蓝牙/控制器、未触发配对/改bond。040等用户物理确认。Fable010通过阶段1实机，接受锁/激活范围/阶段3归因，要求按sink三次boot补证据后决定入口；041已ACK，入口不改。

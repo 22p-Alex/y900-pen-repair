@@ -89,3 +89,7 @@ Fable007正式通过阶段1无广播候选和阶段2安装单元；008声明用�
 2026-11-17 Fable016独立通过第7项息屏行为，接受3690ms与超期JSON未保存限度，不要求补采；071已ACK。自查更正070的“不轮转”措辞：native日志196608字节轮转、每进程1500行上限；本项完整显示/关闭证据确实在已保存增量里，结论不变，后续同时留存活动文件/归档，不能泛称永不轮转。
 
 2026-11-17第1项准备完成：现网四哈希及DOCKED/READY/真实BONDED加密ACL正常，旧boot模块/native活动归档全量tar保存；072/073完成15秒独立旧boot采集rc0、stderr空、缓冲恢复一致，窗口无停止条件/派发。074请求用户一次整机重启授权，目前尚未reboot、不改bond。mdns无发现，wireless TLS端口属性为空，恢复后若端口改变以用户实际提供地址为准，开机早期日志缺口如实记录。
+
+2026-11-17 Fable017独立通过第6项，3/7/6三项全通过。旁证：18:28:02.525蓝牙栈重启后目标笔用已存密钥Encryption success，说明栈重启本身不足以导致丢密钥，不是11:03根因结论。第1项用户明确授权一次重启，075/076实际一次reboot rc0；新端口38951于新boot95.86秒恢复ADB并先扩16M，新boot ec680710…，controller8040/start1705、ALREADY_BONDED17666、BLE10941/start2170、READY23135ms、request_none/null，真实加密ACL/HOGP正常，无disable/stop。用户恢复有线，后续查询用USB HA2Q67G1；无线采集继续自动结束。078/079记录初始静置状态并请求初始弹窗观察，尚未取放；开机早期Encryption行保留能力待查，不从最终加密倒推无KEY_MISSING。
+
+2026-11-17第1项用户初始静置确认连接正常、无自动弹窗；按013记已知缺口，保存原状态后真实取放用户确认功能正常，316448 REAL_INPUT、330297显示/334812关闭=4515ms，初始与新吸附ALREADY_BONDED零派发。新boot宿主23135ms READY、系统MyDeviceAppProvider由com.heytap.mydevices启动，移除入口的新service没有BOOT_ENTRY调用；最终PID/starttime、真实加密ACL/HOGP及三个诊断字段正常。新boot第一次ADB在95.86秒，首次Encryption行未保留，不能推断前96秒无KEY_MISSING；后续物理显示晚于180秒在线采集，由模块/native完整增量保存，限度列明。launcher过渡后缀有无时间NPE/getprop/PID缺失，原栈保留但未直接归为新boot故障，无disable。081采集结束恢复原新boot大小，082送审，下一项2改用USB并单独询问重启授权。

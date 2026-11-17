@@ -3,6 +3,7 @@
 /toolchain/
 /nativebridge/
 **/.build/
+**/.checks/
 **/build/
 **/out/
 **/keys/
@@ -14,6 +15,9 @@
 /nativebridge_revision/build_manifest.json
 /nativebridge_revision/delivery_manifest.json
 /nativebridge_revision/*SHA256SUMS.txt
+/boot_entry_revision/build_manifest.json
+/boot_entry_revision/delivery_manifest.json
+/boot_entry_revision/*SHA256SUMS.txt
 # Offline templates lack the reviewed CE/DE backup and Android install path.
 /nativebridge_revision/deploy.sh
 /nativebridge_revision/rollback.sh

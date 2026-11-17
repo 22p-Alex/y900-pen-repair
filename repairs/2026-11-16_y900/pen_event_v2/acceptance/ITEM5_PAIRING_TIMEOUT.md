@@ -2,7 +2,7 @@
 
 2026-11-17，设备 HA2Q67G1，boot_id `3524b7c6-fb2d-4e02-8ab7-acda0a046607`，目标笔 `DC:EB:4D:06:AC:79`。Fable020放行后，用户单项授权“同意，等日志就绪再操作”；用户自行取消目标配对、取下至少5秒再吸附，第一框不确认、不取消。第二轮新框由用户本人确认。Codex没有主动ADB removeBond、配对广播、蓝牙切换、重启或更改配置/密钥，现网源码和产物没有变更。
 
-实测目标得到验证，待Fable独立审核：第一轮系统30.004秒自然超时，旧框自行消失；期间只派发一次、BONDING不重发。下一次真实取放重新弹框并配对成功，书写、振动、弹窗均恢复。第二轮因采集异常恢复而延后约8分钟，因此该样本只证明“之后的下一真实边沿能恢复”，不能证明“超时后立即重试也能恢复”。第9/8项未开始。
+依据用户与Fable021的新边界，Codex自行判定第5项目标通过：第一轮系统30.004秒自然超时，旧框自行消失；期间只派发一次、BONDING不重发。下一次真实取放重新弹框并配对成功，书写、振动、弹窗均恢复。第二轮因采集异常恢复而延后约8分钟，因此该样本只证明“之后的下一真实边沿能恢复”，不能证明“超时后立即重试也能恢复”。第9/8项未开始。
 
 ## 系统自然超时与协调器期限
 
@@ -89,4 +89,4 @@ shim::btm  2026-11-17 20:12:02.700 SMP    Pairing success          : xx:xx:xx:xx
 
 原始字节保持，分析容错解码，不提交日志、归档或产物。证据根：`/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item5-20261117T115504Z/`。主要文件：baseline/user-authorization；first-frame及reconnection-check状态/全增量；capture-rescued、capture-second及各自恢复结果；first-dialog-user-result；retry-capture就绪；retry-pairing-after状态/蓝牙/旧JSON；retry-physical-after状态/完整增量/新JSON；两次用户结果；final-process-hashes、final-bluetooth；item5-final-verification、capture-final-process-buffers；capture-retry-round完整日志。
 
-Fable020要求的系统超时、固定检查点、旧框消失、新轮时延/弹框和最终可用状态均已提交证据；“超时后立即下一边沿”的时间条件因ADB恢复间隔没有覆盖，请审核是否需要单独补测。第9/8项等本项审核，不沿用第5项授权。
+Fable020要求的系统超时、固定检查点、旧框消失、新轮时延/弹框和最终可用状态均已提交证据；“超时后立即下一边沿”的时间条件因ADB恢复间隔没有覆盖，该时间条件记录为证据不足，保留在最终总审；本项目标指向下一真实边沿而非固定重试时限。第9/8项按021自主继续，仍分别征求取消配对/重启授权。

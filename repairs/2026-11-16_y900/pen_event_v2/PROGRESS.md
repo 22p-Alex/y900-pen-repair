@@ -41,3 +41,5 @@ Sol诊断单元已在ec4c698独立提交：dependency_reason/request_reason拆�
 Fable006通过阶段2源码和离线验证，安装单元单独准备。已只读拉回现网adapter.apk与pm安装包，两者均为ec30728fcea4e5138c4cfd3195b0d6503e0c9e1e8e11b5a24152f829df94bd29；现网service.sh为6527f1bb83076b1c778ab50a099d2e2d4804d246561e0d7c54716fed0e12db56。需以这些文件为基线确认APK条目差异及必要哈希更新后送审，旧out/service-v2.sh和旧reviewer/device-revision.sh不得安装。未采用006可选的取下前补查询，以保持取下路径不增加Binder耗时；截止后仅同次吸附线圈回调可补记迟到终态，取下清除关联，该限制已在README落地。阶段3、4未开始，设备未写入候选。
 
 阶段2独立安装单元stage2_install/完成：现网→候选8条ZIP中仅classes2.dex改变；有效v2签名证书一致，可pm install -r保留UID/data/scope。只更新现网service.sh第69行APK哈希，输出service SHA256 f019e6733df3585b1ee8ae1041544ca1c2d507423c58d3bd8560fec0efe6a93c，保留boot-entry全部字节。脚本只备份/覆盖安装包/原子替换adapter与service，可从混合base/candidate状态回滚，不启动/终止控制器或vendor。9项主机安装故障测试通过。实际launcher、boot-events、recover和retire-hall不解析bridge JSON，读取旧文本/PID/enable；现网boot-events副本反汇编已核对。原包、service和设备状态均未改，安装单元需独立审核。
+
+独立安装单元已提交7f4ec1a4f0a2f2fe2d1f33dc812ec34532a1b81b，随后prepare.py --for-delivery通过、inputs_match_commit=true。阶段1修订审核请求016、阶段2安装审核请求017都已按原子消息规则送达to-fable/。目前to-codex/最新仍006，尚无这两项的新审核结果；维持审核门，不部署或激活。

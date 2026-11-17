@@ -1,0 +1,8 @@
+.DS_Store
+.tools/
+.worktrees/
+device_bin/
+*.zip
+*.tar
+*.dis
+surfaceflinger

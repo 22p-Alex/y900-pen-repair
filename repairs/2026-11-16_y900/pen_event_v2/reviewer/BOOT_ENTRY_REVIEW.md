@@ -9,3 +9,5 @@
 主代理复跑verify_patch.py通过：一个插入区段、其余字节保留、正确执行次序、12个本地mock用例、stdout完整分行、正常/非零/rc0但Android错误可见、父fd9保留而子fd9关闭；两次构建输出一致。bash/dash/ksh语法通过；本地ksh不是Android mksh，设备阶段另核验sh -n与实际开机。
 
 部署使用update-boot-entry.sh，仅替换service.sh，先保留当前service备份，不修改APK/controller.dex。完整旧签名与CE/DE回滚在前一层另有备份；若要回退整个第一层，应先回退此局部service，再使用device-revision.sh回退APK层。当前提交仅允许进入冷启动实机验证，尚未宣称重启恢复完成。
+
+2026-11-17冷启动结果更新：73a6d17已提交并部署目标service，实机哈希再次核对一致。第二次boot为9bee8c87-1446-49bd-abae-5763cfa2456f，BLE进程8959/starttime2034存在，但桥接WAIT_IDENTITY、目标笔配对失败，故开机验收不通过。用户重新吸附后没有配对提示。Bluetooth历史先记录KEY_MISSING；后续配对在加密成功同毫秒出现API Remove bond，随后断开并报SMP_CONN_TOUT。Remove bond调用主体、密钥失配来源及与入口的间接因果尚未确认；不能据服务启动成功或先前物理验收宣布冷启动成功。完整证据与审核交接见FABLE_REVIEW_HANDOFF.md。

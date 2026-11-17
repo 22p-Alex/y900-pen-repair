@@ -2,7 +2,7 @@
 
 版本：评审定稿 v1（2026-11-16）
 适用：Lenovo Y900 / TB522FU，移植 ColorOS 17（OPD2511，SDK 37，sun 平台），Lenovo Tab Pen Pro 2（`DC:EB:4D:06:AC:79`）
-状态：三层设计已落地。2026-11-17 第一层返工通过独立14项回归、45项性质测试与签名/条目核验，已安装并完成热启动物理验收：连接、电量弹窗、振动及自动关闭正常；冷启动发现厂商 CoreService 尚未自启，正补一次性系统服务启动入口。第二/三层尚未实施。首版失败证据保留于 reviewer/FIRST_LAYER_REVIEW.md，当前结论见 reviewer/REVISION_REVIEW.md。5秒请求TTL仍为暂定值，未证明硬件延迟上界。
+状态：三层设计已写成文本。2026-11-17 第一层返工通过独立14项回归、45项性质测试与签名/条目核验，已安装并完成服务正常启动后的物理验收：连接、电量弹窗、振动及自动关闭正常。一次性 CoreService 开机入口已提交部署，但随后冷启动配对失败，第一层尚未完成冷启动验收；第二/三层尚未实施。最新配对时间线与待审问题见 reviewer/FABLE_REVIEW_HANDOFF.md；首版失败证据保留于 reviewer/FIRST_LAYER_REVIEW.md，桥接验收结论见 reviewer/REVISION_REVIEW.md。5秒请求TTL仍为暂定值，未证明硬件延迟上界。
 
 本文件是唯一设计依据。子代理只在各自子目录内实现，不得改动本文件的结论。
 

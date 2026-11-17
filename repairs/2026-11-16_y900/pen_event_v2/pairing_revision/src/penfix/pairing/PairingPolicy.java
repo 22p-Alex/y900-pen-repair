@@ -72,9 +72,12 @@ public final class PairingPolicy {
             consumed = true; stop();
             return decision(succeeded ? Reason.PAIRING_SUCCEEDED : Reason.ALREADY_BONDED, false, mac);
         }
+        // A failed binder query must not retain an expired timer and re-arm it at zero delay.
+        if (active && now >= deadline) {
+            stop(); return decision(Reason.ROUND_TIMEOUT, false, mac);
+        }
         if (bond == BONDING) {
             bonding = true; consumed = true; retryAt = -1;
-            if (active && now >= deadline) { stop(); return decision(Reason.ROUND_TIMEOUT, false, mac); }
             return decision(Reason.BONDING_NO_RETRY, false, mac);
         }
         if (bond != NONE) {

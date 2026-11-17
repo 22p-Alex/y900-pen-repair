@@ -35,7 +35,7 @@ python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v
 
 build.py先核对现网基线哈希071801d451db85347f0457139940ea6e92fae6e38f84a63d9918c4cd5c1bc68d，再建立同工具往返基线。原137类往返逐字一致；候选只改变ControllerDaemon.run及其charge-event回调两方法，其余136原类及其他原方法、字段、注解不变。新增类仅在penfix/pairing/，核验其dex不调用禁止API。输出controller.dex及证据build-manifest.json留本地，不提交构建产物。
 
-实际生产policy的42条断言通过；独立host fixture直接编译实际Coordinator，12项/71条断言通过，覆盖订阅、稳定读数无任务/查询、快速双边沿、BONDED无派发、后开蓝牙、退出清理、BONDING→NONE状态快照及失败诊断。run-tests.sh统一运行两套测试；fixture不会连接设备，宿主没有/system/bin/am，进入派发只会失败为IOException。虚拟时钟和宿主线程验证事件契约，不能证明ROM广播一定送达、真实边沿延迟或硬件连接成功。
+实际生产policy的44条断言通过；独立host fixture直接编译实际Coordinator，13项/75条断言通过，覆盖订阅、稳定读数无任务/查询、快速双边沿、BONDED无派发、后开蓝牙、退出清理、BONDING→NONE状态快照及失败诊断。run-tests.sh统一运行两套测试；fixture不会连接设备，宿主没有/system/bin/am，进入派发只会失败为IOException。虚拟时钟和宿主线程验证事件契约，不能证明ROM广播一定送达、真实边沿延迟或硬件连接成功。
 
 ## 设备备份与回滚（尚未执行）
 
@@ -46,3 +46,5 @@ build.py先核对现网基线哈希071801d451db85347f0457139940ea6e92fae6e38f84a
 ## 仍需实机验收
 
 Fable方案的7项物理验收及额外两项：未配对且开机已吸附；未配对且一直吸附、之后开启蓝牙。两项可能发起但笔不响应，必须区分日志；取下重新吸附应有新的资格。冷启动和bond变化前启用带uid的原始日志采集。所有配对框由用户确认。
+
+主代理补查并修复了轮开始后UNKNOWN_BOND直至deadline的异常分支：到期判断先于未知状态返回，清除所有轮内定时器。新增policy前测失败，后测通过；真实Coordinator新增一次性deadline/0后续查询的回归，防止故障时后台空转。

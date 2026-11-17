@@ -47,6 +47,12 @@ public final class PairingPolicyTest {
         check(!event(p,"DOCKED",true,10,45001).send,"deadline stops");
         check(!event(p,"DOCKED",true,10,90000).send,"deadline cannot open new round");
 
+        p=new PairingPolicy();event(p,"DOCKED",true,10,0);
+        PairingPolicy.Decision lost=event(p,"DOCKED",true,-1,45000);
+        check(lost.reason==PairingPolicy.Reason.ROUND_TIMEOUT && lost.deadline<0 && lost.retryAt<0,
+                "unknown bond at expired deadline clears timers instead of spinning");
+        check(!event(p,"DOCKED",true,10,45001).send,"bond query recovery after timeout cannot rearm");
+
         p=new PairingPolicy();int sends=0;
         for(int i=0;i<=45;i++) {
             PairingPolicy.Decision d=p.update("DOCKED",true,10,"",null,i*1000L);

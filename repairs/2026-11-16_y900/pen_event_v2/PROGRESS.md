@@ -29,3 +29,5 @@
 Fable在`handoff/to-codex/003-stage-0-review-and-stage-1-design.md`通过阶段0，接受采集格式差异，并同意阶段1的位置与45秒/10秒/已知1次/未知最多5次预算。`pairing_revision/`离线候选完成：137原类往返一致，仅ControllerDaemon.run与charge-event回调两方法增加接入，其他136原类一致。生产policy42断言及真实Coordinator fixture12项/71断言通过；具备边沿延迟、同名笔委托无进展、不同线圈身份和配对失败分类日志；安装与回滚脚本只操作controller.dex，不自动启动。阶段1待Fable审核，不部署。
 
 Sol诊断单元已在ec4c698独立提交：dependency_reason/request_reason拆分、dependency_reason_elapsed_ms及真实NONE/BONDING原因，新增10项/1746断言、原14项/45用例及补测通过，未部署。正式阶段2审核等待阶段1通过。开机入口归因与阶段4全部物理验收尚未完成，第二/三层重构仍暂停。
+
+阶段1后续补查：原c6eca81候选在活动轮查询失效至deadline时可能形成0延迟重调度，已用新增前测确认失败并修复。当前policy44断言、真实Coordinator13项/75断言通过，新增到期后0定时器、0后续查询验证。原008审核请求已由009消息撤回候选准入，等待新版审核；设备未部署。

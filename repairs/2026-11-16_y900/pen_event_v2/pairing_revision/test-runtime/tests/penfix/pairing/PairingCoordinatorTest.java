@@ -40,6 +40,7 @@ public final class PairingCoordinatorTest {
                 new Case("stop-unregisters-and-removes-timers", PairingCoordinatorTest::stopUnregistersAndRemovesTimers),
                 new Case("bond-snapshot-bonding-none-stops-resend", PairingCoordinatorTest::bondSnapshotBondingNoneStopsResend),
                 new Case("diagnostic-no-bond-progress", PairingCoordinatorTest::diagnosticNoBondProgress),
+                new Case("unknown-bond-at-deadline-clears-timers", PairingCoordinatorTest::unknownBondAtDeadlineClearsTimers),
                 new Case("diagnostic-peer-event-failure", PairingCoordinatorTest::diagnosticPeerEventFailure),
                 new Case("diagnostic-prompt-failure", PairingCoordinatorTest::diagnosticPromptFailure),
                 new Case("diagnostic-auth-rejected", PairingCoordinatorTest::diagnosticAuthRejected),
@@ -269,6 +270,23 @@ public final class PairingCoordinatorTest {
             checks.equal(dispatches, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "), "clock advance causes no resend");
             checks.equal(0, fixture.log.countContaining(" source=RETRY_DEADLINE "), "no retry callback");
             checks.equal(0, fixture.log.countContaining(" source=ROUND_DEADLINE "), "no round-deadline callback");
+        }
+    }
+
+    private static void unknownBondAtDeadlineClearsTimers(Checks checks) throws Exception {
+        try (Fixture fixture = new Fixture("unknown-bond-deadline")) {
+            PairingCoordinator.observe("DOCKED");
+            fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
+            fixture.device.setBondStateForTest(-1);
+            SystemClock.advanceForTest(45000);
+            fixture.log.awaitEvent("DELEGATE_NO_BOND_PROGRESS_OBSERVED", "ROUND_DEADLINE");
+            checks.equal(0, fixture.registration().handler.pendingCountForTest(), "expired unknown bond leaves no timers");
+            int queries = fixture.device.bondStateQueryCountForTest();
+            SystemClock.advanceForTest(2000);
+            settle(30);
+            checks.equal(queries, fixture.device.bondStateQueryCountForTest(), "no immediate query loop after deadline");
+            checks.equal(1, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "), "no new attempt after query loss");
+            checks.equal(1, fixture.log.countContaining(" source=ROUND_DEADLINE "), "deadline callback executes once");
         }
     }
 

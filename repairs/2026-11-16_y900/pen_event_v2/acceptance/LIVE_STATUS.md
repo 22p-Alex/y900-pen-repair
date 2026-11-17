@@ -14,6 +14,6 @@
 | 8 | 9 未配对且蓝牙关 | Codex按021完成：关时吸附/后开静置0派发为已接受收缩，新边沿3ms单次配对恢复，功能4514ms关闭 |
 | 9 | 8 未配对冷启动在位 | 被已接受限度解释：首次没吸附前提不成立；第二次初始DOCKED单次5ms派发/45秒无进展，新边沿3ms单次配对恢复，功能4511ms关闭；两次重启分别获准，采集ADB中断已恢复并保留限度 |
 
-本轮没有触发021五类停止条件。第8项最后成功快照controller8227、BLE13527、launcher3450存活；笔BONDED/加密HOGP2、READY/DOCKED/link5/allowed=true，四哈希保持，Hall stopped、无disable/stop。日志窗口全部结束，原缓冲已恢复，无活跃配对采集器。最终自审直接复核原始材料；新的ADB只读查询因自动审批服务502未执行，不能将最后成功快照称此刻实时状态。原始证据在handoff/evidence/stage4/，未提交设备日志或产物；第8项见ITEM8_UNPAIRED_COLD_BOOT.md。
+本轮没有触发021五类停止条件。用户亲自审批后，北京时间21:27:02新的只读核验通过：controller8227、BLE13527、launcher3450保持，笔BONDED/加密HOGP2、READY/DOCKED/link5/allowed=true，四哈希保持，Hall stopped、无disable/stop；八缓冲恢复，无活跃配对采集器。先前自动审批502阻断已解除，六份自审文档已提交c2dfe1e。新证据在handoff/evidence/final-self-review/recheck-20261117T132701Z/，原始验收证据仍在handoff/evidence/stage4/；未提交设备日志或产物，未做新的物理验收或设备写操作。第8项见ITEM8_UNPAIRED_COLD_BOOT.md。
 
 首次加密证据更正及三个成功冷启动样本见 `COLD_BOOT_ENCRYPTION.md`。第4项已重新确认有效采集窗口就绪后指导操作，没有重复请求同意。

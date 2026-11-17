@@ -2,7 +2,7 @@
 
 更新：2026-11-17；阶段0/1/2已生效，阶段3开机入口已移除并经冷启动验证，阶段4九项已执行完毕。145总审请求后，用户因Fable下线明确改由Codex自行审阅决定；本轮按已接受的能力边界自审通过并收尾，见reviewer/FINAL_SELF_REVIEW.md，无需等待Fable恢复。验收没有改源码、现网文件、TTL或密钥，没有push。
 
-版本记录：本次自审文档提交在执行前因自动审批服务502/上游连接失败而被阻断，HEAD仍cb23367。本次PROGRESS/LIVE_STATUS、自审报告及交接146–148尚未提交，完整路径见handoff/to-fable/148-self-review-commit-blocked.md；设备实现和配置仍使用此前已提交版本，未部署本轮新文件。
+版本记录：用户改为亲自审批后，六份自审文档已提交为c2dfe1e6c7218beb6eac050518844cc96eddebb2；原始日志和产物未提交。21:27只读ADB再次核验通过，先前148的审批/提交阻断已解除，见handoff/to-fable/149-approval-restored-live-recheck.md。设备实现和配置保持此前已提交版本，无新部署或重启。
 
 | 层 | 范围 | 当前状态 | 还需完成 |
 | --- | --- | --- | --- |
@@ -36,7 +36,7 @@
 
 ## 最终现网与收尾状态
 
-以下为第8项结束时的成功设备快照。本次最终自审的两次只读ADB查询未执行：自动审批服务502/上游连接失败，未绕过审批，未取得新的实时快照。审阅决定依赖已经冻结的原始验收材料，不将旧快照称为实时重新核验。
+第8项结束时的成功快照在下文保留。先前两次ADB查询因自动审批服务502未执行；用户亲自审批后，北京时间21:27:02已完成新的只读核验：同一boot、controller8227/start1734、launcher3450、BLE13527/start2859仍存活，BONDED/加密HOGP2、READY/DOCKED/link5/allowed=true，四哈希保持，Hall stopped、无disable/stop，八缓冲恢复且无配对采集器。新证据在handoff/evidence/final-self-review/recheck-20261117T132701Z/，11项只读核对全部成立；没有重复物理验收或任何设备写操作。
 
 最后只读核验boot_id `ae41b4ad-977f-45e9-a8b8-8197f3fb43f8`：controller8227/start1734、launcher3450、BLE13527/start2859存活且命令行正确；实际BONDED、LE加密keySize16/HOGP2，桥接READY，DOCKED/link5/allowed=true，Hall stopped，无disable/stop。用户最终确认“都正常，弹窗会自动关闭”，原始显示时间568465→572976=4511ms。三个诊断字段存在，request_reason变为request_displayed，dependency_reason及其时间仍identity_resolved/320043。
 

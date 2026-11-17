@@ -32,7 +32,9 @@ T_8=572976-568465=4511\,\mathrm{ms}.
 
 最后成功设备核验来自第8项`item8-final-verification-raw.txt`与配套processes/bluetooth/JSON，原文时间为北京时间2026-11-17 21:05:40：同bootae41b4ad-977f-45e9-a8b8-8197f3fb43f8，controller8227/start1734、launcher3450、BLE13527/start2859，BONDED/LE加密/HOGP2、READY/DOCKED/link5/allowed=true，Hall stopped、无disable/stop，四现网哈希与部署版本一致，八缓冲恢复、无配对采集器。用户最后已确认书写、振动、弹窗及自动关闭正常。
 
-本次两次尝试只读ADB设备列表均在执行前被自动审批基础设施故障阻断：502 Bad Gateway，CC Switch本地代理无法连接审批上游；这是审批未完成，不是安全性否决。未绕过审批，未得到新的实时设备快照。因此本次判断依赖已保存成功快照，不能称已重新确认此刻设备状态。此限制不改变冻结验收证据的结论。
+先前两次只读ADB设备列表在执行前被自动审批基础设施502故障阻断，未绕过审批。用户改为亲自审批后，北京时间21:27:02已取得新的只读状态：与上述快照同boot、同controller8227/start1734、同BLE13527/start2859及launcher3450；BONDED/LE加密/HOGP2、READY/DOCKED/link5/allowed=true，三个诊断字段存在，四哈希一致，Hall stopped、无disable/stop，八缓冲已恢复且没有配对采集器。11项只读核对全部成立，不需改动现网或重新测试配对。
+
+新原始证据和解析在`/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/final-self-review/recheck-20261117T132701Z/`：device-status.txt、processes.txt、bluetooth-manager.txt、launcher-tail.txt、summary.json。此次状态核验补足先前的实时查询限制；物理功能仍以用户已完成的验收及原始显示日志为依据。
 
 ## 保留与后续顺序
 
@@ -45,4 +47,4 @@ PROGRESS.md和acceptance/LIVE_STATUS.md已改为“用户授权Codex自审通过
 
 ## 版本记录限制
 
-已尝试独立索引、仅本任务文件的Git提交；命令在执行前同样因自动审批服务502/审批上游连接失败而未执行。HEAD仍为cb23367，现网源码与配置的既有提交不变。本次自审报告、PROGRESS.md、acceptance/LIVE_STATUS.md和交接146/147/148尚未提交；148另行列明路径。恢复审批连接后补交，不绕过权限，不将尚未提交的文档称为已提交版本。
+先前Git提交因自动审批502未执行。用户亲自审批后，六份自审文档已通过独立索引提交为c2dfe1e6c7218beb6eac050518844cc96eddebb2，无关工作区文件保留，原始日志和产物排除；原148的未提交状态已解除。当前只读复核与阻断解除的文档修订另作一次独立提交，149更正148。设备源码、配置及已加载进程均未改变。

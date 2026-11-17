@@ -26,13 +26,13 @@ A=\operatorname{bytes}(\texttt{com.oplus.ipemanager:ble})\Vert 0^n,\qquad n\ge1.
 
 本地证据：
 
-- [启动前快照、只读跟踪及实际取放后的日志](/Users/22p/Documents/ChatGPT/Andriod/diagnostics/2026-11-16_y900/pen_bluetooth_restart_1426)
-- [结构化验收结果](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_boot_argv/validation_result.json)
-- [完整模块备份](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_boot_argv/evidence/module_before.tar)
-- [修改清单和精确哈希](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_boot_argv/manifest.json)
-- [生产脚本回归测试](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_boot_argv/tests/verify.py)
-- [用户物理验收记录](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_boot_argv/evidence/user_confirmation.json)
-- [整机重启验收报告](/Users/22p/Documents/ChatGPT/Andriod/diagnostics/2026-11-16_y900/pen_reboot_validation/20261116_144843/report.md)
+- [启动前快照、只读跟踪及实际取放后的日志](/Users/22p/Documents/ChatGPT/Andriod-pen/diagnostics/2026-11-16_y900/pen_bluetooth_restart_1426)
+- [结构化验收结果](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_boot_argv/validation_result.json)
+- [完整模块备份](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_boot_argv/evidence/module_before.tar)
+- [修改清单和精确哈希](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_boot_argv/manifest.json)
+- [生产脚本回归测试](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_boot_argv/tests/verify.py)
+- [用户物理验收记录](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_boot_argv/evidence/user_confirmation.json)
+- [整机重启验收报告](/Users/22p/Documents/ChatGPT/Andriod-pen/diagnostics/2026-11-16_y900/pen_reboot_validation/20261116_144843/report.md)
 
 设备上的原文件及回滚脚本保存在 `/data/adb/pen_controller_boot_argv/20261116_143636`。只回滚这次两项文件可执行：
 

@@ -132,13 +132,13 @@ su -c 'sh /data/adb/pen_controller_boot_argv/20261116_143636/rollback.sh'
 
 证据与来源：
 
-- [本机功能模块备份及脚本](</Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_boot_argv/evidence/module_before.tar>)：本文模块表、服务交接、固件覆盖及手势配置的来源。
-- [适配 APK 完整 DEX](</Users/22p/Documents/ChatGPT/Andriod/diagnostics/2026-11-16_y900/module_redundancy/evidence/apks/local.penfix.compat.dex.txt>)：原生状态、笔记、Goodnotes、设置页、抖音及信息页的代码依据。
-- [首次功能恢复及事件补丁部署](</Users/22p/Documents/ChatGPT/Andriod/diagnostics/2026-11-14_y900/pen_reboot_38919/repair_notes.md>)。
-- [事件 helper、等待公式与权限条件](</Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-14_y900/pen_boot_recovery/README.md>)。
-- [最新 argv 修正及回滚](</Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_boot_argv/README.md>)、[实际修正脚本](</Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_boot_argv/patched/recover-native-boot.sh>)。
-- [完整重启物理验收](</Users/22p/Documents/ChatGPT/Andriod/diagnostics/2026-11-16_y900/pen_reboot_validation/20261116_144843/report.md>)。
-- [最近进程 CPU 实测](</Users/22p/Documents/ChatGPT/Andriod/diagnostics/2026-11-16_y900/current_component_power_1630/report.md>)、[历史后台与内存检查](</Users/22p/Documents/ChatGPT/Andriod/diagnostics/2026-11-14_y900/pen_background_check_38919/report.md>)。
-- [bqrinspect 清理与恢复](</Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/bqrinspect_cleanup/README.md>)。
+- [本机功能模块备份及脚本](</Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_boot_argv/evidence/module_before.tar>)：本文模块表、服务交接、固件覆盖及手势配置的来源。
+- [适配 APK 完整 DEX](</Users/22p/Documents/ChatGPT/Andriod-archive/diagnostics/2026-11-16_y900/module_redundancy/evidence/apks/local.penfix.compat.dex.txt>)：原生状态、笔记、Goodnotes、设置页、抖音及信息页的代码依据。
+- [首次功能恢复及事件补丁部署](</Users/22p/Documents/ChatGPT/Andriod-pen/diagnostics/2026-11-14_y900/pen_reboot_38919/repair_notes.md>)。
+- [事件 helper、等待公式与权限条件](</Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-14_y900/pen_boot_recovery/README.md>)。
+- [最新 argv 修正及回滚](</Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_boot_argv/README.md>)、[实际修正脚本](</Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_boot_argv/patched/recover-native-boot.sh>)。
+- [完整重启物理验收](</Users/22p/Documents/ChatGPT/Andriod-pen/diagnostics/2026-11-16_y900/pen_reboot_validation/20261116_144843/report.md>)。
+- [最近进程 CPU 实测](</Users/22p/Documents/ChatGPT/Andriod-archive/diagnostics/2026-11-16_y900/current_component_power_1630/report.md>)、[历史后台与内存检查](</Users/22p/Documents/ChatGPT/Andriod-pen/diagnostics/2026-11-14_y900/pen_background_check_38919/report.md>)。
+- [bqrinspect 清理与恢复](</Users/22p/Documents/ChatGPT/Andriod-archive/repairs/2026-11-16_y900/bqrinspect_cleanup/README.md>)。
 
 `/proc/PID/cmdline` 的 NUL 分隔语义见 Linux [proc_pid_cmdline(5)](https://man7.org/linux/man-pages/man5/proc_pid_cmdline.5.html)，CPU、PSS 口径见 [Linux /proc 文档](https://docs.kernel.org/filesystems/proc.html)。设备故障和实际效果以本地代码、日志和用户物理验收为依据。

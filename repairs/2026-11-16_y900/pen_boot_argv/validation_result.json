@@ -104,7 +104,7 @@
   "full_reboot_after_patch_tested": true,
   "pairing_key_loss_internal_cause_identified": false,
   "full_reboot_validation": {
-    "result_path": "/Users/22p/Documents/ChatGPT/Andriod/diagnostics/2026-11-16_y900/pen_reboot_validation/20261116_144843/validation_result.json",
+    "result_path": "/Users/22p/Documents/ChatGPT/Andriod-pen/diagnostics/2026-11-16_y900/pen_reboot_validation/20261116_144843/validation_result.json",
     "reboot_requested_at": "2026-11-16T14:48:43.435881+08:00",
     "serial": "HA2Q67G1",
     "old_boot_id": "1b7802f5-524f-4309-a23e-99bb83554ba0",

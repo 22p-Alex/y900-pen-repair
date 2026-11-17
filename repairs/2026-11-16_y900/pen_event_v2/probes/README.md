@@ -9,7 +9,7 @@
 设备端仅在需要探针时创建 `/data/local/tmp/pen_event_v2_<随机ID>` 独立目录，写入 dex/可执行文件；`trap` 自动清理。快照模式无设备端临时文件。主机日志/构建产物全部留在本 `probes/` 内；执行日志使用排他创建，避免覆盖。网络访问或 adb 失败时不自动修复、不等待设备、不重试连接。
 
 ```sh
-cd /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/probes
+cd /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/probes
 ./collect.py --dry-run
 ./collect.py --dry-run --serial SERIAL --mode hall --label pickup --window 20
 ./collect.py --dry-run --serial SERIAL --mode events --window 120

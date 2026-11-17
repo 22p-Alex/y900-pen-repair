@@ -12,9 +12,9 @@
 
 本次正常启动没有触发身份错误后的 TERM 补救分支；该分支的实机恢复已在重启前验证。此前配对密钥丢失的具体内部原因仍未定位。这里只确认本次完整重启和用户物理测试通过。
 
-- [结构化结果](/Users/22p/Documents/ChatGPT/Andriod/diagnostics/2026-11-16_y900/pen_reboot_validation/20261116_144843/validation_result.json)
-- [重启请求和时间](/Users/22p/Documents/ChatGPT/Andriod/diagnostics/2026-11-16_y900/pen_reboot_validation/20261116_144843/reboot_request.json)
-- [自动就绪的原始快照](/Users/22p/Documents/ChatGPT/Andriod/diagnostics/2026-11-16_y900/pen_reboot_validation/20261116_144843/auto_recovered)
-- [实际取放与书写后的原始快照](/Users/22p/Documents/ChatGPT/Andriod/diagnostics/2026-11-16_y900/pen_reboot_validation/20261116_144843/physical_confirmed)
-- [用户重启后验收记录](/Users/22p/Documents/ChatGPT/Andriod/diagnostics/2026-11-16_y900/pen_reboot_validation/20261116_144843/user_confirmation.json)
-- [修复和回滚说明](/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_boot_argv/README.md)
+- [结构化结果](/Users/22p/Documents/ChatGPT/Andriod-pen/diagnostics/2026-11-16_y900/pen_reboot_validation/20261116_144843/validation_result.json)
+- [重启请求和时间](/Users/22p/Documents/ChatGPT/Andriod-pen/diagnostics/2026-11-16_y900/pen_reboot_validation/20261116_144843/reboot_request.json)
+- [自动就绪的原始快照](/Users/22p/Documents/ChatGPT/Andriod-pen/diagnostics/2026-11-16_y900/pen_reboot_validation/20261116_144843/auto_recovered)
+- [实际取放与书写后的原始快照](/Users/22p/Documents/ChatGPT/Andriod-pen/diagnostics/2026-11-16_y900/pen_reboot_validation/20261116_144843/physical_confirmed)
+- [用户重启后验收记录](/Users/22p/Documents/ChatGPT/Andriod-pen/diagnostics/2026-11-16_y900/pen_reboot_validation/20261116_144843/user_confirmation.json)
+- [修复和回滚说明](/Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_boot_argv/README.md)

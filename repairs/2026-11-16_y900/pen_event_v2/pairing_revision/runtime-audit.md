@@ -49,7 +49,7 @@ Fable005选择删除广播：保留控制器可靠物理/线圈入口、真实�
 
 ```sh
 python3 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/inspect_rom_registration.py \
-  --framework /Users/22p/Documents/ChatGPT/Andriod/diagnostics/2026-11-13_y900/bug_hunt_123004/framework.jar \
+  --framework /Users/22p/Documents/ChatGPT/Andriod-archive/diagnostics/2026-11-13_y900/bug_hunt_123004/framework.jar \
   --services /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/evidence/a-runtime/services.jar \
   --output /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-16_y900/pen_event_v2/pairing_revision/evidence/a-runtime
 ```

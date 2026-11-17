@@ -76,7 +76,7 @@ probe完全只读：不创建/写context、state、lock、日志或ownership，�
 验证：
 
 ```sh
-python3 /Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-14_y900/pen_boot_recovery/tests/verify.py
+python3 /Users/22p/Documents/ChatGPT/Andriod-pen/repairs/2026-11-14_y900/pen_boot_recovery/tests/verify.py
 ```
 
 测试运行生产决策/parser/状态读写，只适配I/O，使用多个独立shell事件共享真实原子文件与flock。覆盖精确45/15/20秒、重复/并发两次上限、READY交接、BT-off零写入及ON恢复、旧boot/pid/日志/owner重用、probe哈希不变、完整/半行checkpoint、reserved中断和后续READY、私有PGID清理及嵌套timeout argv引用。真实/proc样本验证1884→18840ms、160620→1606200ms（CLK_TCK=100），两脚本通过/bin/sh -n。见validation.txt与patch.diff。

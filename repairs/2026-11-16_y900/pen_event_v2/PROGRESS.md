@@ -25,3 +25,7 @@
 2026-11-17 12:09恢复对照：`fe15f6b` 的90秒诊断先订阅控制器文件事件，收到真实UNDOCKED→DOCKED后仅请求PenAutoPair一次。12:09:24.954调用主体为UID10339/PID1911；12:09:26.758系统配对请求，12:09:33.361用户确认（6.603秒），12:09:33.574 BONDED，12:09:36.211桥接READY。用户确认“出现配对框，确认成功”，继而“振动和弹窗都恢复”。boot_id为9bee8c87-1446-49bd-abae-5763cfa2456f。旧Remove bond未复现，生产controller.dex未修改。
 
 按`handoff/README.md`与`handoff/to-codex/001-implementation-plan.md`推进：阶段0已发送002/004审核请求；阶段1仅允许离线并行。Sol的既有诊断任务先收尾、不部署。每阶段审核通过后再进下一阶段，设备写操作前后INFO；重启、配对请求、解绑与push按NEED-USER边界等待用户。三个有期限日志采集会话已退出；临时logcat缓冲已恢复原值，结果见`handoff/evidence/stage-0-buffer-restoration.txt`。这不是无人值守配对接管已完成的证明。
+
+Fable在`handoff/to-codex/003-stage-0-review-and-stage-1-design.md`通过阶段0，接受采集格式差异，并同意阶段1的位置与45秒/10秒/已知1次/未知最多5次预算。`pairing_revision/`离线候选完成：137原类往返一致，仅ControllerDaemon.run与charge-event回调两方法增加接入，其他136原类一致。生产policy42断言及真实Coordinator fixture12项/71断言通过；具备边沿延迟、同名笔委托无进展、不同线圈身份和配对失败分类日志；安装与回滚脚本只操作controller.dex，不自动启动。阶段1待Fable审核，不部署。
+
+Sol诊断单元已在ec4c698独立提交：dependency_reason/request_reason拆分、dependency_reason_elapsed_ms及真实NONE/BONDING原因，新增10项/1746断言、原14项/45用例及补测通过，未部署。正式阶段2审核等待阶段1通过。开机入口归因与阶段4全部物理验收尚未完成，第二/三层重构仍暂停。

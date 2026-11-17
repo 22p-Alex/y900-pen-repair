@@ -2,7 +2,7 @@
 
 来源：`handoff/to-codex/001-implementation-plan.md` 第 3 节七项，`003-stage-0-review-and-stage-1-design.md` 追加两项；按 `005-stage-1-no-broadcast.md` 修订后的能力边界解释结果。入口移除通过并安装后才开始，逐项向用户发 NEED-USER，不把阅读清单当作同意重启、解绑或配对。
 
-实时结果见 `LIVE_STATUS.md`。第2项已由019通过，第4项在新采集就绪后按已有单次授权完成，获020独立审核通过。第5项已放行且只读准备完成，第5/9/8项仍需各自授权。
+实时结果见 `LIVE_STATUS.md`。第2项已由019通过，第4项在新采集就绪后按已有单次授权完成，获020独立审核通过。第5项已单独授权并完成实测，报告见 `ITEM5_PAIRING_TIMEOUT.md`，待独立审核；第9/8项仍需各自授权。
 
 目标设备 HA2Q67G1，目标笔 DC:EB:4D:06:AC:79。所有项目记录：项目号、用户授权和操作结果、boot_id、设备单调时间与主机时间、controller.log 完整增量、桥接状态（含三个诊断字段及 request 时间线）、当前真实 bond 状态与 HID/ACL/加密快照。冷启动还记录新 boot 的 launcher.log 增量和宿主 PID/starttime；不把跨 boot 的累计旧日志算作新结果。
 

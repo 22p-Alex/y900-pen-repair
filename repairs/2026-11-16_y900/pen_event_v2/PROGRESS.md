@@ -1,12 +1,91 @@
 # 重构进度
 
-更新：2026-11-17；用户已授权按审阅意见返工。主代理负责设计、实现整合与设备只读检查，Fable独立审核。
+更新：2026-11-17；阶段0/1/2已生效，阶段3开机入口已移除并经冷启动验证，阶段4九项已执行完毕。按用户与Fable021，第5/9/8项由Codex自行判定，不再逐项等审；最终一次REVIEW-REQUEST提交总审。验收没有改源码、现网文件、TTL或密钥，没有push。
 
 | 层 | 范围 | 当前状态 | 还需完成 |
 | --- | --- | --- | --- |
-| 第一层 | 原生弹窗桥接：订阅、身份握手、请求保留、生命周期 | 阶段0、1、2实机通过；阶段3入口移除冷启动已验证；阶段4的3/7/6通过，1获018连接通过，2获019通过，4获020通过 | 初始在位自动弹窗和重新配对原请求TTL过期为已知限度；第5项只读准备完成、待单项授权；9/8未开始；旧Remove bond调用主体未知 |
+| 第一层 | 原生弹窗桥接：订阅、身份握手、请求保留、生命周期；本轮配对恢复 | 实现和安装完成；阶段4六项目标通过、三项被已接受限度解释，九项均已收尾；笔当前已配对可用 | 最终总审；初始在位自动弹窗、慢配对原请求TTL及静置连接限度保留；旧Remove bond主体未知 |
 | 第二层 | 事件通道：重建、溢出对账、可靠接收 | 设计与现网 dex 往返基线已完成；尚未修改现网控制器 | smali 局部补丁、非目标方法零差异、通道失效/恢复验收 |
 | 第三层 | 去掉固定 tick：屏幕、hall 存活、一次性 deadline | 设计已完成；尚未实施 | 核验唤醒/通知能力，选择 hall 服务事件机制，再改等待策略并测后台与功耗 |
+
+## 阶段4最终九项判定
+
+执行顺序3→7→6→1→2→4→5→9→8。分类针对各项目原目标，不用后续取放恢复覆盖初始静置结果；“可重复失败”没有在本轮新增复测证据。取消配对四项均分别获用户同意，整机重启均逐次同意，框仅由用户本人确认。第8项额外一次重启也单独获准。
+
+| 项目 | 判定 | 依据与实际限度 |
+| --- | --- | --- |
+| 1 已配对、冷启动在位 | 被已接受限度解释 | Fable018连接通过；初始无弹窗，重新取放正常/4515ms关闭；原初始自动显示目标未达到 |
+| 2 已配对、冷启动不在位 | 目标通过 | Fable019；初始UNDOCKED，READY后吸附即显示，功能正常；4505/4515ms关闭；既有密钥首次加密成功 |
+| 3 连续取放 | 目标通过 | Fable015；三轮正常、取下关闭1399ms、保持关闭4513/4511ms，无配对派发 |
+| 4 取消配对后重新吸附 | 目标通过 | Fable020；新边沿3ms单次派发、8秒检查BONDED，功能4516ms关闭；配对原吸附5秒请求过期另列已知限度 |
+| 5 不确认至超时再吸附 | 目标通过 | 系统30.004秒自然超时，BONDING不重发、32秒结束旧轮；新边沿4ms单次恢复，功能4512ms关闭；重试延后483.262秒，超时后立即重试子条件证据不足 |
+| 6 已配对蓝牙关开 | 目标通过 | Fable017；保持吸附自动回连、既有配对密钥加密，之后功能正常；未重新派发配对 |
+| 7 息屏吸附/亮屏 | 目标通过 | Fable016接受行为及瞬时过期JSON未保留的限度；期限内显示、期限外不补旧弹窗、新吸附正常 |
+| 8 未配对、冷启动在位 | 被已接受限度解释 | 第一次未吸附、前提不成立，证据不足；第二次初始DOCKED单次5ms派发/45秒无进展；真实新边沿3ms单次配对恢复、功能4511ms关闭；ADB中断后远端资料补拉并恢复缓冲 |
+| 9 未配对且吸附时蓝牙关 | 被已接受限度解释 | 关时吸附及后开静置0派发、无框/未自动连接，符合005/021收缩；新边沿3ms恢复、功能4514ms关闭 |
+
+第5/9/8项原始材料分别在：
+
+- `/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item5-20261117T115504Z/`
+- `/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item9-20261117T122804Z/`
+- `/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item8-20261117T124000Z/`
+
+对应报告在acceptance/ITEM5_PAIRING_TIMEOUT.md、ITEM9_BLUETOOTH_OFF.md、ITEM8_UNPAIRED_COLD_BOOT.md；已配对五项和第4项的原始审核仍保留在handoff/to-codex/015–020。采集范围、断开、延迟和缺失均按各报告记录，不宣称全程无缝。
+
+## 最终现网与收尾状态
+
+最后只读核验boot_id `ae41b4ad-977f-45e9-a8b8-8197f3fb43f8`：controller8227/start1734、launcher3450、BLE13527/start2859存活且命令行正确；实际BONDED、LE加密keySize16/HOGP2，桥接READY，DOCKED/link5/allowed=true，Hall stopped，无disable/stop。用户最终确认“都正常，弹窗会自动关闭”，原始显示时间568465→572976=4511ms。三个诊断字段存在，request_reason变为request_displayed，dependency_reason及其时间仍identity_resolved/320043。
+
+| 现网文件（/data/adb/modules/pen_controller/） | SHA-256 |
+| --- | --- |
+| service.sh | 26d2e794f6318b5ee8014a99ffbfcdf4cd48ca302ff955d2fa625d0ed732acc5 |
+| controller.dex | 1bb2c19e361c9c10d9fe2efb4dc9af03362e0d50ec14b1c82ff6094d4d93cd6e |
+| adapter.apk | e5930d931dd4e36f187710f674b1f70093dd2f9f2f80958b0209b57486b84225 |
+| boot-events.dex | 890d5ef8fd1ca72a21a6dadb37084c20e8ad0b640bc67cc43f8b8c4f4ee627e6 |
+
+所有有界配对采集已结束；八个logcat缓冲恢复为main/radio/events/system/crash/security/kernel各262144字节、stats65536字节，无活跃配对采集器。第8项最终证据为上述item8根下item8-final-verification-raw.txt、item8-final-processes.txt、item8-final-bluetooth.txt及item8-final-verification.json。现存第二新boot三段日志未见目标KEY_MISSING/Remove bond，不能证明未保留的早期日志也没有。
+
+## 遗留问题与证据边界
+
+1. **上午11:03密钥缺失及Remove bond主体仍未知。** 冷启动首次加密对照如下，完整来源/行号在acceptance/COLD_BOOT_ENCRYPTION.md。
+
+   | 开机 | 首次目标笔加密 | bond记录 |
+   | --- | --- | --- |
+   | 11:03故障 | Encryption failed / HCI_ERR_KEY_MISSING | Create bond后Remove bond；对应Java调用方行已丢失 |
+   | 15:43 sink第三轮 | Encryption success / HCI_SUCCESS | Bond Events 0 |
+   | 18:38第1项 | Encryption success / HCI_SUCCESS | Bond Events 0 |
+   | 18:51第2项 | Encryption success / HCI_SUCCESS | Bond Events 0 |
+
+   本ROM外部Binder调用会打印两行：`BluetoothDevice: removeBond() for device=<MAC> called by pid=<PID> tid=<TID>`与`BluetoothAdapterServiceBinder: removeBond: device=<MAC>, from uid/pid=<UID>/<PID>`。有完整行可核对主体；shim记录有删除但缺行，只是调查内部路径的线索，须先核对日志完整性，不能凭缺行断言调用来自内部。
+2. **两处root蓝牙广播订阅静默无效。** boot-events与HidHostMonitor的root app_process没有AMS受管理应用记录，ROM注册入口直接忽略；现网保留其他文件/查询等机制，本轮未改这两处。
+3. **弹窗两个缺口。** 请求只在真实吸附边沿创建、只等5秒：开机一直在位不创建初始弹窗；配对/电量就绪超过5秒时原吸附请求过期，需新的取放。第1/4/5/9/8项均分别保存初始请求与后续正常显示，不改TTL。
+4. **静置与服务启动限度。** 未配对且蓝牙后开不会自动请求，需要新取放；未配对冷启动初始在位可能无进展，本轮已实际观测。厂商笔服务通常开机约半分钟到一分钟才就绪，既有样本约29–62秒，本轮已配对约23/31秒READY；第8项有效boot约28.59秒服务启动，但配对之前WAIT_IDENTITY不是READY。
+5. **关机/既有观察器清理异常保留。** NPE、DeadSystemRuntimeException、restore-hall的getprop: not found、旧PID缺失以及startup_timeout记录尚未处理；跨boot累计原文按新boot划分，不当作本轮成功配对后的新故障。第8项首个无效boot的BLE约199.63秒再次启动来源未知，控制器稳定。
+6. **第二层、第三层仍暂停。** 尚未实施netlink通道失效/恢复与去固定tick；本次完成配对恢复、诊断字段及入口移除的限定验收，不宣称完成全事件驱动重构或完成功耗验收。
+
+## 各安装单元回滚（只记录，未执行）
+
+脚本和备份只读核验见item9证据根rollback-readonly-inventory.txt。以下是设备root shell命令；不会自动删除disable，也不在本轮额外重启激活。
+
+```sh
+# 阶段3：恢复移除前的service.sh；磁盘恢复，下次新launcher生效
+/data/adb/ksu/bin/busybox sh \
+  /data/local/tmp/pen-boot-entry-removal-26d2e794f6318b5e/device-entry-removal.sh rollback
+
+# 阶段2：原APK与service哈希；当前须先回滚阶段3
+/data/adb/ksu/bin/busybox sh \
+  /data/local/tmp/pen-stage2-reasons-e5930d931dd4e36f/device-stage2.sh rollback
+
+# 阶段1：原controller.dex；磁盘恢复，激活另需控制器重启
+sh /data/local/tmp/pen-pairing-stage/rollback-controller.sh \
+  1bb2c19e361c9c10d9fe2efb4dc9af03362e0d50ec14b1c82ff6094d4d93cd6e
+```
+
+阶段2脚本service门只接受6527f1bb…或f019e673…，当前26d2e794…不能直接回滚阶段2；完整回退顺序为阶段3→阶段2→阶段1。阶段3备份service为f019e673…a93c，阶段2原service为6527f1bb…db56、原APK为ec30728f…bd29，阶段1原controller为071801d4…bc68d。回滚不等同于进程已加载原代码，APK与控制器激活需另核验并按用户授权执行。
+
+## 历史实施记录
+
+以下保留此前逐步记录；其中“未开始”“待审”等描述是当时状态，当前结论以上面的最终九项汇总为准。
 
 第一层失败证据固定保留在 nativebridge/ 与 reviewer/FIRST_LAYER_REVIEW.md。返工产物单独放在 nativebridge_revision/，避免覆盖旧版对照。
 

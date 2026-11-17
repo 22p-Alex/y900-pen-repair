@@ -57,6 +57,10 @@ public final class NativeBridgeV2 implements IXposedHookLoadPackage {
     private volatile long revision;
     private int lines;
     private String phase="INSTALLING",reason="created",bootId="unknown";
+    // Dependency/lifecycle diagnostics and the last single request have independent lifetimes.
+    // reason remains the latest write's reason for existing readers.
+    private String dependencyReason="created",requestReason="request_none";
+    private long dependencyReasonElapsed=-1;
     private volatile long epoch;
     private long starttime;
     private boolean installed,everReady;
@@ -254,6 +258,7 @@ public final class NativeBridgeV2 implements IXposedHookLoadPackage {
         if("ERROR".equals(phase))return;
         if(context==null){transition(everReady?"DEGRADED":"WAIT_IDENTITY","awaiting_service_owner");return;}
         transition("RESOLVING",why);
+        String identityDiagnostic=null;
         try{
             Field owner=context.getClass().getDeclaredField("b");owner.setAccessible(true);Object next=owner.get(context);
             if(next==null)throw new IllegalStateException("manager not ready");
@@ -265,7 +270,13 @@ public final class NativeBridgeV2 implements IXposedHookLoadPackage {
             BluetoothManager bt=context.getSystemService(BluetoothManager.class);
             if(bt==null||(adapter=bt.getAdapter())==null)throw new IllegalStateException("adapter not ready");
             device=adapter.getRemoteDevice(MAC);
-            if(device.getBondState()!=BluetoothDevice.BOND_BONDED||!NAME.equals(device.getName()))throw new IllegalStateException("Pen identity mismatch");
+            int actualBond=device.getBondState();
+            if(actualBond!=BluetoothDevice.BOND_BONDED||!NAME.equals(device.getName())){
+                // Reuse the existing identity read; these diagnostics do not initiate pairing.
+                if(actualBond==BluetoothDevice.BOND_NONE)identityDiagnostic="target_pen_unpaired";
+                else if(actualBond==BluetoothDevice.BOND_BONDING)identityDiagnostic="target_pen_bonding";
+                throw new IllegalStateException("Pen identity mismatch");
+            }
             battery=BluetoothDevice.class.getMethod("getBatteryLevel");connected=BluetoothDevice.class.getMethod("isConnected");
             // Recheck the dynamic manager contract before enabling queries/callbacks.
             manager.getClass().getDeclaredMethod("B0",int.class);manager.getClass().getDeclaredField("L");
@@ -282,12 +293,12 @@ public final class NativeBridgeV2 implements IXposedHookLoadPackage {
             if(e instanceof ReflectiveOperationException && !(e instanceof java.lang.reflect.InvocationTargetException)){
                 cancelRetry();transition("ERROR","static_contract: "+e);report("RESOLVE",e);return;
             }
-            transition("WAIT_IDENTITY","identity_failure: "+e);report("IDENTITY",e);
+            dependencyTransition("WAIT_IDENTITY","identity_failure: "+e,identityDiagnostic!=null?identityDiagnostic:"identity_failure: "+e);report("IDENTITY",e);
             if(retryAttempt<BACKOFF.length){
                 final long token=epoch;final Context owner=context;long delay=BACKOFF[retryAttempt++];
                 retryTask=new Runnable(){public void run(){if(retryTask!=this)return;retryTask=null;if(owner==context&&token==epoch&&!"ERROR".equals(phase))resolveDynamic("identity_deadline");}};
                 main.postDelayed(retryTask,delay);
-            }else transition("WAIT_IDENTITY","identity_failure: retry_budget_exhausted");
+            }else dependencyTransition("WAIT_IDENTITY","identity_failure: retry_budget_exhausted",identityDiagnostic!=null?identityDiagnostic:"identity_failure: retry_budget_exhausted");
         }
     }
     private void clearCallbacks(){for(IBinder binder:new java.util.ArrayList<>(deaths.keySet()))removeCallback(binder,deaths.get(binder));callbacks.clear();registrations.clear();}
@@ -299,7 +310,19 @@ public final class NativeBridgeV2 implements IXposedHookLoadPackage {
     }
     private void runtimeFailure(String where,Throwable e){degrade(where+": "+e);report(where,e);}
     private void transition(String next,String why){
-        if("ERROR".equals(next)){cancelRetry();cancelRefresh();if(expiryTask!=null){main.removeCallbacks(expiryTask);expiryTask=null;}if(pending!=null){pending.finished=SystemClock.elapsedRealtime();pending.outcome="request_error";}pending=null;}
+        dependencyTransition(next,why,why);
+    }
+    private void dependencyTransition(String next,String why,String dependencyWhy){
+        dependencyReason=dependencyWhy;
+        dependencyReasonElapsed=SystemClock.elapsedRealtime();
+        recordTransition(next,why);
+    }
+    private void requestTransition(String why){
+        requestReason=why;
+        recordTransition(phase,why);
+    }
+    private void recordTransition(String next,String why){
+        if("ERROR".equals(next)){cancelRetry();cancelRefresh();if(expiryTask!=null){main.removeCallbacks(expiryTask);expiryTask=null;}if(pending!=null){pending.finished=SystemClock.elapsedRealtime();pending.outcome="request_error";requestReason="request_error";}pending=null;}
         phase=next;reason=why;
         try{writeStructuredState();}catch(Exception e){Log.e("PenNativeState","STATE_WRITE_ERROR "+e);}
     }
@@ -312,7 +335,7 @@ public final class NativeBridgeV2 implements IXposedHookLoadPackage {
         Context process=subscriptionContext!=null?subscriptionContext:context;
         File target=new File(process.getFilesDir(),"penfix-bridge-state.json"),temp=new File(process.getFilesDir(),"penfix-bridge-state.json.tmp");
         String record="{\"boot_id\":"+json(bootId)+",\"pid\":"+android.os.Process.myPid()+",\"starttime\":"+starttime
-            +",\"phase\":"+json(phase)+",\"reason\":"+json(reason)+",\"epoch\":"+epoch+",\"revision\":"+revision+",\"request_ttl_ms\":"+requestTtl+",\"request\":"+requestJson()+"}\n";
+            +",\"phase\":"+json(phase)+",\"reason\":"+json(reason)+",\"dependency_reason\":"+json(dependencyReason)+",\"dependency_reason_elapsed_ms\":"+dependencyReasonElapsed+",\"request_reason\":"+json(requestReason)+",\"epoch\":"+epoch+",\"revision\":"+revision+",\"request_ttl_ms\":"+requestTtl+",\"request\":"+requestJson()+"}\n";
         try(FileOutputStream out=new FileOutputStream(temp,false)){out.write(record.getBytes("UTF-8"));out.getFD().sync();}
         if(!temp.renameTo(target))throw new java.io.IOException("atomic state rename failed");
     }
@@ -330,11 +353,11 @@ public final class NativeBridgeV2 implements IXposedHookLoadPackage {
         if(state==2&&r.linkReady<0){r.linkReady=now;changed=true;}
         if(percent>=0&&r.batteryReady<0){r.batteryReady=now;changed=true;}
         if(interactive()&&r.screenAllowed<0){r.screenAllowed=now;changed=true;}
-        if(changed)transition(phase,"request_dependencies");
+        if(changed)requestTransition("request_dependencies");
     }
     private void newRequest(String why){
         pending=new PendingShow(revision,SystemClock.elapsedRealtime(),requestTtl);lastRequest=pending;
-        armExpiry();observeDependencies();transition(phase,why);
+        armExpiry();observeDependencies();requestTransition(why);
     }
     private boolean active(){return verified&&enabled.isFile();}
     private boolean interactive(){Context process=subscriptionContext!=null?subscriptionContext:context;PowerManager p=process==null?null:process.getSystemService(PowerManager.class);return p!=null&&p.isInteractive();}
@@ -386,7 +409,7 @@ public final class NativeBridgeV2 implements IXposedHookLoadPackage {
         expiryTask=()->{if(pending==request){cancelPending("request_expired");schedule();}};
         main.postDelayed(expiryTask,Math.max(0,request.ttl-(SystemClock.elapsedRealtime()-request.created)));
     }
-    private void cancelPending(String why){if(pending!=null){pending.finished=SystemClock.elapsedRealtime();pending.outcome=why;}pending=null;if(expiryTask!=null){main.removeCallbacks(expiryTask);expiryTask=null;}transition(phase,why);}
+    private void cancelPending(String why){if(pending!=null){pending.finished=SystemClock.elapsedRealtime();pending.outcome=why;}pending=null;if(expiryTask!=null){main.removeCallbacks(expiryTask);expiryTask=null;}requestTransition(why);}
     private void writeCache() throws Exception {
         if(percent>=0){level.setInt(manager,percent);putInt("pencil_sp_battery_level",percent);putString("sp_key_unic_battery_level",String.valueOf(percent));}
         else level.setInt(manager,-1);

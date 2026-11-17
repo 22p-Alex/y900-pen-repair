@@ -2,6 +2,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
+mkdir -p "$ROOT/evidence/reason-details"
 python3 prepare_harness.py
 ARGS=(--sources "$ROOT/harness-adapter" --sources "$ROOT/test-src/before" --sources "$ROOT/test-src/after")
 status=0
@@ -34,7 +35,7 @@ PY
 review_status=0
 /usr/bin/java -Dreview.before=true "-Dharness.root=$ROOT/harness-runtime" -cp "$ROOT/harness-runtime/.build/classes" harness.nativebridge.ReviewRegressions >"$ROOT/evidence/review-before.txt" 2>&1 || review_status=$?
 [ "$review_status" = 1 ] || { cat "$ROOT/evidence/review-before.txt"; exit 2; }
-for spec in 'ReviewRegressions:review-after' 'RevisionAcceptance:acceptance-after' 'RevisionSupplementalTest:revision-extra'; do
+for spec in 'ReviewRegressions:review-after' 'RevisionAcceptance:acceptance-after' 'RevisionSupplementalTest:revision-extra' 'ReasonStateTest:reason-details/reason-after'; do
   main=${spec%%:*}; label=${spec#*:}
   /usr/bin/java "-Dharness.root=$ROOT/harness-runtime" -cp "$ROOT/harness-runtime/.build/classes" "harness.nativebridge.$main" >"$ROOT/evidence/$label.txt" 2>&1
   cat "$ROOT/evidence/$label.txt"

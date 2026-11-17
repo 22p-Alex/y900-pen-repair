@@ -42,7 +42,7 @@ for code in ('P1','P2','P3','P4','P5','P6'):
 (R/'evidence/property-results.json').write_text(json.dumps(properties,indent=2)+'\n')
 # Full hashes for deliverable sources, scripts, APK/dex, and verification evidence.
 selected=[]
-for folder in ('src','original','harness-adapter','test-src','out','evidence/first-version-review','evidence/main-independent'):
+for folder in ('src','original','harness-adapter','test-src','out','evidence/first-version-review','evidence/main-independent','evidence/reason-split','evidence/reason-details'):
     selected.extend(p for p in (R/folder).rglob('*') if p.is_file())
 selected.extend(p for p in R.iterdir() if p.is_file() and p.name not in ('delivery_manifest.json','DELIVERY_SHA256SUMS.txt'))
 selected.extend(p for p in (R/'evidence').iterdir() if p.is_file())

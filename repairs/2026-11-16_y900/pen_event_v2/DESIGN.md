@@ -409,3 +409,15 @@ $\Delta t = 250\ \mathrm{ms}$、$T = 1\ \mathrm{h}$ 时 $N_{\text{poll}} = 14400
 真实类已接入，生产源码与测试接点差异已审阅：返工真实类45用例/1424断言全绿；首版原7项与新增7项独立回归全部通过；原17项/50检查与返工15项/49检查通过。实际Binder线程竞争仍以实机为限，不把协作fixture等同完整Android。
 
 本次实机记录：有线HA2Q67G1；新版PID15535/starttime9750/boot_id匹配，phase=READY；首刷revision0/request=null。用户已确认取笔、吸附、写字的连接/弹窗/振动正常，真实TX=0吸附显示、取笔提前关闭、TX后自动关闭4511/4518ms通过。最近一条请求在19ms完成桥接依赖与显示；此样本不能证明5秒TTL对所有慢恢复场景合理。首次冷启动无厂商BLE进程，一次性开机入口正在补齐。probes的hall唤醒和sysfs_notify实测尚未完成，第二/三层不能宣称完成。
+
+## 15. Fable审核后的阶段边界（2026-11-17）
+
+当前修复优先补上配对委托职责：知道目标地址不能证明认证关系仍在。旧ODM hall读取残留MAC便跳过配对，而模块又停掉hall，所以真实bond为NONE时没有执行者。正式实现放在root控制器独立单元，读取蓝牙栈bond状态，并委托既有PenAutoPair；弹窗桥接继续保留BOND_BONDED身份门，不增加配对或GATT连接API。
+
+$$\mathrm{MayRequestPair}=\mathrm{Docked}\land\mathrm{BluetoothOn}\land(\mathrm{Bond}=\mathrm{NONE})\land\neg\mathrm{RoundConsumed}.$$
+
+蓝牙BONDING时不重发，BONDED时不请求；一次吸附失败回NONE不能自动开启另一轮，新的取笔→吸附才重置资格。轮内次数、期限及未知地址扫描风险须结合PairReceiver和ODM证据确定，不能依赖常驻扫描来掩盖事件缺失。
+
+12:09真实新吸附的一次诊断委托已恢复配对，用户确认振动和电量弹窗恢复，旧Remove bond未复现。这个结果证明当前缺失入口可以恢复，不证明冷启动密钥丢失已解决。新增boot-entry实际返回255且未启动服务，来源核实前不改service.sh。
+
+实施及审核顺序以`handoff/to-codex/001-implementation-plan.md`为准：阶段0恢复及取证、阶段1配对接管、阶段2仅诊断字段拆分、阶段3开机入口归因、阶段4物理验收。阶段0与阶段1离线部分可并行；每阶段完成发REVIEW-REQUEST，经Fable审核再推进。原第二层netlink重建、第三层去固定tick继续暂停。

@@ -4,7 +4,7 @@
 
 | 层 | 范围 | 当前状态 | 还需完成 |
 | --- | --- | --- | --- |
-| 第一层 | 原生弹窗桥接：订阅、身份握手、请求保留、生命周期 | 返工已提交安装；独立14项与服务启动后物理验收通过；开机入口已提交部署，随后冷启动配对失败 | 定位密钥失配与 Remove bond 调用主体，恢复正常配对，完成冷启动验收 |
+| 第一层 | 原生弹窗桥接：订阅、身份握手、请求保留、生命周期 | 桥接返工已安装；12:09真实新吸附恢复配对，用户确认振动和弹窗都恢复；Fable阶段0待审 | 补正式配对接管、诊断字段，核实失败开机入口；旧Remove bond未复现，冷启动验收未完成 |
 | 第二层 | 事件通道：重建、溢出对账、可靠接收 | 设计与现网 dex 往返基线已完成；尚未修改现网控制器 | smali 局部补丁、非目标方法零差异、通道失效/恢复验收 |
 | 第三层 | 去掉固定 tick：屏幕、hall 存活、一次性 deadline | 设计已完成；尚未实施 | 核验唤醒/通知能力，选择 hall 服务事件机制，再改等待策略并测后台与功耗 |
 
@@ -12,7 +12,7 @@
 
 主代理已修正独立测试台的两处契约问题：TX 只作为充电数据；P4 区分 LINK_STATE 和 RESOURCE_REGISTRATION 任务。修正后的参考实现 45 用例/1378 断言全绿，缺陷模型 26 条预期失败，12 个定向负控制通过核对。另加真实 card revision、同 binder 再登记、owner 切换等 7 项独立验收，首版在其中 6 项失败。
 
-设备已通过有线 ADB 连通：HA2Q67G1。最初只读基线确认 controller、adapter、service 哈希与旧版一致，当时 dock=1、tx=0、link=1；该读数不是当前故障状态。返工 APK 已安装，数据和作用域恢复已核验；baa98d6、abe2854记录桥接与正常启动后的物理验收。正常启动CoreService后曾READY，用户确认连接/弹窗/振动/自动关闭；开机时CoreService缺席由73a6d17补一次性入口。随后第二次重启未能完成配对，当前link=0，桥接WAIT_IDENTITY，不能宣布修复完成。原始基线保存在 reviewer/device-before-readonly/baseline.txt。
+设备已通过有线 ADB 连通：HA2Q67G1。最初只读基线确认 controller、adapter、service 哈希与旧版一致，当时 dock=1、tx=0、link=1；该读数不是当前故障状态。返工 APK 已安装，数据和作用域恢复已核验；baa98d6、abe2854记录桥接与正常启动后的物理验收。正常启动CoreService后曾READY，用户确认连接/弹窗/振动/自动关闭；开机时CoreService缺席由73a6d17补一次性入口，后来核对发现这条命令返回255，不能认为生效。第二次重启曾配对失败并停在WAIT_IDENTITY；12:09重新配对成功后已READY。正式自动恢复和冷启动验收仍未完成。原始基线保存在 reviewer/device-before-readonly/baseline.txt。
 
 5 秒请求期限保留为可配置的暂定值并增加单调时间线；实际合理性待设备数据核对，不作为已验证的硬件恢复上限。
 
@@ -21,3 +21,7 @@
 服务启动后的物理验收已确认，日志显示TX=0吸附弹窗正常；取笔提前关闭，保持吸附自动关闭4511/4518ms。该成功窗口最近请求19ms完成；不据单次样本证明5秒TTL对慢恢复适用。一次性start-service入口在boot_entry_revision目录完成、提交部署，不改控制器dex；冷启动实机结果不通过。
 
 2026-11-17 11:15配对故障更新：同一boot中11:03:09.371记录HCI_ERR_KEY_MISSING，11:03:12.448的events才记录BLE进程启动；11:03:29.376加密成功后同毫秒出现API Remove bond，11:03:29.393随后报SMP_CONN_TOUT并移除目标笔配对。不能只归因于确认太晚，也未定位Remove bond调用主体。用户重新吸附后没有配对提示；最新桥接仍WAIT_IDENTITY，新吸附请求约5004ms后过期。完整时间线、证据及Fable审核问题见 reviewer/FABLE_REVIEW_HANDOFF.md。Sol继续限定范围的ROM调用链分析，没有新增实现或设备变更。
+
+2026-11-17 12:09恢复对照：`fe15f6b` 的90秒诊断先订阅控制器文件事件，收到真实UNDOCKED→DOCKED后仅请求PenAutoPair一次。12:09:24.954调用主体为UID10339/PID1911；12:09:26.758系统配对请求，12:09:33.361用户确认（6.603秒），12:09:33.574 BONDED，12:09:36.211桥接READY。用户确认“出现配对框，确认成功”，继而“振动和弹窗都恢复”。boot_id为9bee8c87-1446-49bd-abae-5763cfa2456f。旧Remove bond未复现，生产controller.dex未修改。
+
+按`handoff/README.md`与`handoff/to-codex/001-implementation-plan.md`推进：阶段0已发送002/004审核请求；阶段1仅允许离线并行。Sol的既有诊断任务先收尾、不部署。每阶段审核通过后再进下一阶段，设备写操作前后INFO；重启、配对请求、解绑与push按NEED-USER边界等待用户。三个有期限日志采集会话已退出；临时logcat缓冲已恢复原值，结果见`handoff/evidence/stage-0-buffer-restoration.txt`。这不是无人值守配对接管已完成的证明。

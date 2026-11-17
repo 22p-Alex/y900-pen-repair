@@ -4,7 +4,7 @@
 
 | 层 | 范围 | 当前状态 | 还需完成 |
 | --- | --- | --- | --- |
-| 第一层 | 原生弹窗桥接：订阅、身份握手、请求保留、生命周期 | 桥接返工已安装；12:09真实新吸附恢复配对；阶段0已通过，阶段1按005返工，阶段2已013独立送审 | 配对接管离线核验与审核，诊断独立审核；旧Remove bond未复现，冷启动验收未完成 |
+| 第一层 | 原生弹窗桥接：订阅、身份握手、请求保留、生命周期 | 桥接返工已安装；阶段0通过；阶段1无广播候选016待审，阶段2源码006通过、安装单元完成待审 | 两个安装单元审核及实机激活；旧Remove bond未复现，冷启动验收未完成 |
 | 第二层 | 事件通道：重建、溢出对账、可靠接收 | 设计与现网 dex 往返基线已完成；尚未修改现网控制器 | smali 局部补丁、非目标方法零差异、通道失效/恢复验收 |
 | 第三层 | 去掉固定 tick：屏幕、hall 存活、一次性 deadline | 设计已完成；尚未实施 | 核验唤醒/通知能力，选择 hall 服务事件机制，再改等待策略并测后台与功耗 |
 
@@ -39,3 +39,5 @@ Sol诊断单元已在ec4c698独立提交：dependency_reason/request_reason拆�
 2026-11-17 无广播修订版已提交为54e3572253536db54f3398b5ef04cd722b3ca500：仅物理边沿、真实线圈回调、2/8/16/32秒一次性检查点及45秒截止。生产Policy58断言、真实Coordinator16项/137断言通过；稳定读数零任务/查询，跨截止迟到BONDED/NONE/查询失效及physicalRevision撤销均通过。候选controller.dex为1bb2c19e361c9c10d9fe2efb4dc9af03362e0d50ec14b1c82ff6094d4d93cd6e，137原类往返一致，仅原ControllerDaemon两方法接入，其余136类不变。设备仍为071801d4…原控制器，修订候选待审。
 
 Fable006通过阶段2源码和离线验证，安装单元单独准备。已只读拉回现网adapter.apk与pm安装包，两者均为ec30728fcea4e5138c4cfd3195b0d6503e0c9e1e8e11b5a24152f829df94bd29；现网service.sh为6527f1bb83076b1c778ab50a099d2e2d4804d246561e0d7c54716fed0e12db56。需以这些文件为基线确认APK条目差异及必要哈希更新后送审，旧out/service-v2.sh和旧reviewer/device-revision.sh不得安装。未采用006可选的取下前补查询，以保持取下路径不增加Binder耗时；截止后仅同次吸附线圈回调可补记迟到终态，取下清除关联，该限制已在README落地。阶段3、4未开始，设备未写入候选。
+
+阶段2独立安装单元stage2_install/完成：现网→候选8条ZIP中仅classes2.dex改变；有效v2签名证书一致，可pm install -r保留UID/data/scope。只更新现网service.sh第69行APK哈希，输出service SHA256 f019e6733df3585b1ee8ae1041544ca1c2d507423c58d3bd8560fec0efe6a93c，保留boot-entry全部字节。脚本只备份/覆盖安装包/原子替换adapter与service，可从混合base/candidate状态回滚，不启动/终止控制器或vendor。9项主机安装故障测试通过。实际launcher、boot-events、recover和retire-hall不解析bridge JSON，读取旧文本/PID/enable；现网boot-events副本反汇编已核对。原包、service和设备状态均未改，安装单元需独立审核。

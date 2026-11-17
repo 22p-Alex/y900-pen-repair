@@ -2,7 +2,7 @@
 
 2026-11-17，设备HA2Q67G1，boot_id `3524b7c6-fb2d-4e02-8ab7-acda0a046607`，目标笔 `DC:EB:4D:06:AC:79`。用户单次授权“同意，等日志就绪再操作”；Fable019放行后、仓库清理释放后，099重开180秒完整日志采集，再由用户在系统设置取消、取下至少5秒、真实吸附并本人确认。没有主动ADB removeBond、广播、重启或配置/密钥改写。
 
-配对链和新的真实取放功能通过主代理核对，待Fable独立审核。原吸附电量弹窗没有显示，已保存为5秒TTL过期，不用新取放的成功覆盖它。
+配对链和新的真实取放功能已获Fable020独立审核通过。原吸附电量弹窗没有显示，已保存为5秒TTL过期，审核接受为已知限度，本轮不修。
 
 ## 本轮协调器全部决策
 
@@ -53,4 +53,4 @@ controller8153/start1737及BLE11924/start2942保持，cmdline与实际进程一�
 
 原始证据根：`/Users/22p/Documents/ChatGPT/Andriod/repairs/2026-11-16_y900/pen_event_v2/handoff/evidence/stage4/item4-20261117T112634Z/`。包含baseline-raw/bluetooth/marks和user-authorization；capture-ready-raw、capture-device-prefix；capture/及capture-verification；pairing-after-raw/bluetooth/提取日志/完整增量和旧JSON、pairing-live-logcat；bond-api-callers-raw；physical-after-raw/bluetooth/模块tar及提取日志/ring-logcat、final-*-delta、physical-verification、两次用户确认JSON。未提交日志、APK、dex或归档。
 
-本项没有触发013/019的“无派发、无框、配对失败”停止条件。第5/9/8项尚未授权或执行；第4项独立送审后再决定下一项。
+本项没有触发013/019的“无派发、无框、配对失败”停止条件。Fable020已放行第5项，待用户单项授权后执行；第9/8项未开始。

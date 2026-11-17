@@ -13,6 +13,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /** Root controller companion. Delegates pairing; owns no GATT and no bond mutation API. */
@@ -158,7 +160,9 @@ public final class PairingCoordinator {
             diagnosticGeneration = decision.generation;
             sawBonding = false; sawPeer = false; sawPairingRequest = false; unbondReason = -1;
         }
-        if (decision.reason == PairingPolicy.Reason.BONDING_NO_RETRY) sawBonding = true;
+        if (decision.reason == PairingPolicy.Reason.BONDING_NO_RETRY ||
+                decision.reason == PairingPolicy.Reason.ROUND_DEADLINE_WHILE_BONDING)
+            sawBonding = true;
         String reason = decision.reason.name();
         if (decision.reason == PairingPolicy.Reason.PAIRING_FAILED ||
                 decision.reason == PairingPolicy.Reason.ROUND_TIMEOUT) {
@@ -189,12 +193,26 @@ public final class PairingCoordinator {
             boolean enabled = adapter.isEnabled();
             int currentBond = bond(decision.mac);
             synchronized (this) {
-                if (closed || !"DOCKED".equals(dock) || !policy.permits(decision.generation) ||
-                        SystemClock.elapsedRealtime() >= decision.deadline || !enabled ||
-                        currentBond != BluetoothDevice.BOND_NONE) {
-                    log("DISPATCH_REVOKED", "COMMAND", "generation=" + decision.generation); return;
+                List<String> revocations = new ArrayList<>();
+                if (closed) revocations.add("coordinator_closed");
+                String currentDock = dock;
+                if (!"DOCKED".equals(currentDock)) revocations.add("dock=" + currentDock);
+                String policyBlock = policy.dispatchBlock(decision.generation);
+                if (!policyBlock.isEmpty()) revocations.add("policy=" + policyBlock);
+                long dispatchNow = SystemClock.elapsedRealtime();
+                if (dispatchNow >= decision.deadline)
+                    revocations.add("deadline_elapsed_ms=" + (dispatchNow - decision.deadline));
+                if (!enabled) revocations.add("adapter_disabled");
+                if (currentBond != BluetoothDevice.BOND_NONE)
+                    revocations.add("bond_state=" + bondStateName(currentBond));
+                if (!revocations.isEmpty()) {
+                    log("DISPATCH_REVOKED", "COMMAND", "generation=" + decision.generation +
+                            " conditions=" + String.join(";", revocations) +
+                            " mac=" + decision.mac + " dock=" + currentDock +
+                            " adapter_enabled=" + enabled + " bond_state=" + bondStateName(currentBond));
+                    return;
                 }
-                long sentAt = SystemClock.elapsedRealtime();
+                long sentAt = dispatchNow;
                 log("DELEGATE_DISPATCHING", "COMMAND", "generation=" + decision.generation +
                         " dock_to_dispatch_ms=" + (dockEdgeElapsed < 0 ? -1 : sentAt - dockEdgeElapsed));
                 running = new ProcessBuilder("/system/bin/am", "broadcast", "--user", "0", "-f", "0x20", "--async",
@@ -216,6 +234,12 @@ public final class PairingCoordinator {
     private void abortCommand() {
         Process running = command;
         if (running != null) running.destroy();
+    }
+    private static String bondStateName(int state) {
+        if (state == BluetoothDevice.BOND_NONE) return "NONE";
+        if (state == BluetoothDevice.BOND_BONDING) return "BONDING";
+        if (state == BluetoothDevice.BOND_BONDED) return "BONDED";
+        return state < 0 ? "UNKNOWN(" + state + ")" : "STATE_" + state;
     }
     private void log(String reason, String source, String extra) {
         append(logFile, "PAIR_COORD reason=" + reason + " source=" + source + " " + extra);

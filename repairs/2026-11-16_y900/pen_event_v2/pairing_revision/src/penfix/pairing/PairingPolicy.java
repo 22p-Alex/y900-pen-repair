@@ -11,8 +11,9 @@ public final class PairingPolicy {
     public static final int NONE = 10, BONDING = 11, BONDED = 12, UNKNOWN_BOND = -1;
     public enum Reason {
         UNDOCKED, DOCK_UNKNOWN, BLUETOOTH_OFF, BOND_UNKNOWN, ALREADY_BONDED,
-        BONDING_NO_RETRY, PAIRING_SUCCEEDED, PAIRING_FAILED, ROUND_CONSUMED,
-        REQUEST_KNOWN, REQUEST_SCAN, WAITING, ROUND_TIMEOUT, CLOSED
+        BONDING_NO_RETRY, ROUND_DEADLINE_WHILE_BONDING, PAIRING_SUCCEEDED,
+        PAIRING_FAILED, ROUND_CONSUMED, REQUEST_KNOWN, REQUEST_SCAN, WAITING,
+        ROUND_TIMEOUT, CLOSED
     }
     public static final class Decision {
         public final Reason reason;
@@ -25,7 +26,7 @@ public final class PairingPolicy {
         }
     }
 
-    private boolean dockSession, consumed, active, bonding, closed;
+    private boolean dockSession, consumed, active, bonding, bondResultPending, closed;
     private int attempts;
     private long generation, deadline = -1, retryAt = -1;
     private String lastStable = "UNDOCKED";
@@ -50,7 +51,7 @@ public final class PairingPolicy {
         if (closed) return decision(Reason.CLOSED, false, mac);
         if ("UNDOCKED".equals(dock)) {
             if (dockSession) generation++;
-            dockSession = false; consumed = false; bonding = false; attempts = 0;
+            dockSession = false; consumed = false; bonding = false; bondResultPending = false; attempts = 0;
             lastStable = "UNDOCKED"; stop();
             return decision(Reason.UNDOCKED, false, mac);
         }
@@ -60,7 +61,7 @@ public final class PairingPolicy {
             return decision(Reason.DOCK_UNKNOWN, false, mac);
         }
         if (!dockSession && "UNDOCKED".equals(lastStable)) {
-            dockSession = true; generation++; consumed = false; bonding = false; attempts = 0;
+            dockSession = true; generation++; consumed = false; bonding = false; bondResultPending = false; attempts = 0;
         }
         lastStable = "DOCKED";
         if (!enabled) {
@@ -68,27 +69,36 @@ public final class PairingPolicy {
             stop(); return decision(Reason.BLUETOOTH_OFF, false, mac);
         }
         if (bond == BONDED) {
-            boolean succeeded = active;
-            consumed = true; stop();
+            boolean succeeded = active || bondResultPending;
+            consumed = true; bonding = false; bondResultPending = false; stop();
             return decision(succeeded ? Reason.PAIRING_SUCCEEDED : Reason.ALREADY_BONDED, false, mac);
+        }
+        if (bond == BONDING) {
+            if (active) bondResultPending = true;
+            bonding = true; consumed = true; retryAt = -1;
+            if (active && now >= deadline) {
+                stop(); return decision(Reason.ROUND_DEADLINE_WHILE_BONDING, false, mac);
+            }
+            return decision(Reason.BONDING_NO_RETRY, false, mac);
+        }
+        if (bond == NONE && bonding) {
+            // The delegated attempt reached a terminal failure; do not let a later BONDED
+            // event retroactively claim success for this attachment.
+            bonding = false; bondResultPending = false;
+            stop(); return decision(Reason.PAIRING_FAILED, false, mac);
         }
         // A failed binder query must not retain an expired timer and re-arm it at zero delay.
         if (active && now >= deadline) {
+            if (bonding) {
+                stop(); return decision(Reason.ROUND_DEADLINE_WHILE_BONDING, false, mac);
+            }
             stop(); return decision(Reason.ROUND_TIMEOUT, false, mac);
-        }
-        if (bond == BONDING) {
-            bonding = true; consumed = true; retryAt = -1;
-            return decision(Reason.BONDING_NO_RETRY, false, mac);
         }
         if (bond != NONE) {
             retryAt = -1; // No re-dispatch on a failed binder query.
             return decision(Reason.BOND_UNKNOWN, false, mac);
         }
-        if (bonding) {
-            stop(); return decision(Reason.PAIRING_FAILED, false, mac);
-        }
         if (active) {
-            if (now >= deadline) { stop(); return decision(Reason.ROUND_TIMEOUT, false, mac); }
             if (retryAt < 0 || now < retryAt) return decision(Reason.WAITING, false, mac);
         } else {
             if (consumed) return decision(Reason.ROUND_CONSUMED, false, mac);
@@ -102,9 +112,14 @@ public final class PairingPolicy {
         return decision(mac.isEmpty() ? Reason.REQUEST_SCAN : Reason.REQUEST_KNOWN, true, mac);
     }
 
-    public synchronized boolean permits(long token) {
-        return !closed && active && !bonding && generation == token;
+    public synchronized String dispatchBlock(long token) {
+        if (closed) return "closed";
+        if (generation != token) return "generation_mismatch";
+        if (bonding) return "bonding";
+        if (!active) return "round_inactive";
+        return "";
     }
+    public synchronized boolean permits(long token) { return dispatchBlock(token).isEmpty(); }
     public synchronized void close() { closed = true; generation++; stop(); }
     private void stop() { active = false; deadline = -1; retryAt = -1; }
     private Decision decision(Reason reason, boolean send, String mac) {

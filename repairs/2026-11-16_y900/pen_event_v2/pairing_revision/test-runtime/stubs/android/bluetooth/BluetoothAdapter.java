@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -22,13 +23,29 @@ public final class BluetoothAdapter {
     private final AtomicInteger remoteDeviceQueries = new AtomicInteger();
     private final AtomicInteger bondedSetQueries = new AtomicInteger();
     private volatile boolean enabled;
+    private volatile EnabledQueryGate enabledQueryGate;
 
     public BluetoothAdapter(boolean enabled) {
         this.enabled = enabled;
     }
 
     public boolean isEnabled() {
-        enabledQueries.incrementAndGet();
+        int queryNumber = enabledQueries.incrementAndGet();
+        EnabledQueryGate gate = enabledQueryGate;
+        if (gate != null && gate.queryNumber == queryNumber) {
+            enabledQueryGate = null;
+            gate.entered.countDown();
+            boolean interrupted = false;
+            while (true) {
+                try {
+                    gate.release.await();
+                    break;
+                } catch (InterruptedException problem) {
+                    interrupted = true;
+                }
+            }
+            if (interrupted) Thread.currentThread().interrupt();
+        }
         return enabled;
     }
 
@@ -64,5 +81,21 @@ public final class BluetoothAdapter {
 
     public int bondedSetQueryCountForTest() {
         return bondedSetQueries.get();
+    }
+
+    public void gateEnabledQueryForTest(int queryNumber, CountDownLatch entered, CountDownLatch release) {
+        enabledQueryGate = new EnabledQueryGate(queryNumber, entered, release);
+    }
+
+    private static final class EnabledQueryGate {
+        final int queryNumber;
+        final CountDownLatch entered;
+        final CountDownLatch release;
+
+        EnabledQueryGate(int queryNumber, CountDownLatch entered, CountDownLatch release) {
+            this.queryNumber = queryNumber;
+            this.entered = entered;
+            this.release = release;
+        }
     }
 }

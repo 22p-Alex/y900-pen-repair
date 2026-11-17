@@ -21,7 +21,9 @@ public final class PairingPolicyTest {
         check(!event(p,"DOCKED",true,10,10000).send,"no duplicate on stable dock");
         check(!event(p,"DOCKED",true,11,10001).send,"bonding no retry");
         check(!p.permits(first.generation),"bonding revokes queued worker");
+        check(p.dispatchBlock(first.generation).equals("bonding"),"bonding is the concrete dispatch block");
         check(event(p,"DOCKED",true,10,10002).reason==PairingPolicy.Reason.PAIRING_FAILED,"failed bond explicit result");
+        check(p.dispatchBlock(first.generation).equals("round_inactive"),"failed round is no longer dispatchable");
         check(!event(p,"DOCKED",true,10,10003).send,"failure no new round");
         event(p,"UNDOCKED",true,10,10004);
         check(event(p,"DOCKED",true,10,10005).send,"next physical attach re-arms");
@@ -52,6 +54,39 @@ public final class PairingPolicyTest {
         check(lost.reason==PairingPolicy.Reason.ROUND_TIMEOUT && lost.deadline<0 && lost.retryAt<0,
                 "unknown bond at expired deadline clears timers instead of spinning");
         check(!event(p,"DOCKED",true,10,45001).send,"bond query recovery after timeout cannot rearm");
+
+        p=new PairingPolicy();first=event(p,"DOCKED",true,10,0);event(p,"DOCKED",true,11,1);
+        PairingPolicy.Decision bondingExpired=event(p,"DOCKED",true,11,45000);
+        check(bondingExpired.reason==PairingPolicy.Reason.ROUND_DEADLINE_WHILE_BONDING &&
+                        bondingExpired.deadline<0 && bondingExpired.retryAt<0,
+                "expired BONDING is not a failure and leaves no timer");
+        check(!p.permits(first.generation),"expired BONDING cannot dispatch again");
+        check(event(p,"DOCKED",true,12,45001).reason==PairingPolicy.Reason.PAIRING_SUCCEEDED,
+                "same attach BONDED after expired BONDING is success");
+        event(p,"UNDOCKED",true,10,45002);
+        check(event(p,"DOCKED",true,12,45003).reason==PairingPolicy.Reason.ALREADY_BONDED,
+                "next attach does not inherit expired BONDING success state");
+
+        p=new PairingPolicy();event(p,"DOCKED",true,10,0);event(p,"DOCKED",true,11,1);
+        check(event(p,"DOCKED",true,11,45000).reason==PairingPolicy.Reason.ROUND_DEADLINE_WHILE_BONDING,
+                "BONDING deadline reason precedes NONE classification");
+        check(event(p,"DOCKED",true,10,45001).reason==PairingPolicy.Reason.PAIRING_FAILED,
+                "same attach NONE after expired BONDING keeps failure classification");
+        check(event(p,"DOCKED",true,12,45002).reason==PairingPolicy.Reason.ALREADY_BONDED,
+                "late BONDED does not rewrite a terminal failed attempt");
+
+        p=new PairingPolicy();event(p,"DOCKED",true,10,0);event(p,"DOCKED",true,11,1);
+        PairingPolicy.Decision unknownWhileBonding=event(p,"DOCKED",true,-1,45000);
+        check(unknownWhileBonding.reason==PairingPolicy.Reason.ROUND_DEADLINE_WHILE_BONDING &&
+                        unknownWhileBonding.deadline<0 && unknownWhileBonding.retryAt<0,
+                "BONDING binder loss at deadline clears timers without failure mapping");
+        check(event(p,"DOCKED",true,12,45001).reason==PairingPolicy.Reason.PAIRING_SUCCEEDED,
+                "BONDED after deadline binder loss is not ALREADY_BONDED");
+
+        p=new PairingPolicy();event(p,"DOCKED",true,10,0);event(p,"DOCKED",true,11,1);
+        event(p,"DOCKED",true,11,45000);event(p,"UNDOCKED",true,10,45001);
+        check(event(p,"DOCKED",true,12,45002).reason==PairingPolicy.Reason.ALREADY_BONDED,
+                "next attach does not inherit pending BONDING result");
 
         p=new PairingPolicy();int sends=0;
         for(int i=0;i<=45;i++) {

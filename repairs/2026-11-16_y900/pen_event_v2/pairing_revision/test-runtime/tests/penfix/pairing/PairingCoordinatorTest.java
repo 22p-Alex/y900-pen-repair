@@ -39,6 +39,10 @@ public final class PairingCoordinatorTest {
                 new Case("bluetooth-off-on-preserves-docked-request", PairingCoordinatorTest::bluetoothOffOnPreservesDockedRequest),
                 new Case("stop-unregisters-and-removes-timers", PairingCoordinatorTest::stopUnregistersAndRemovesTimers),
                 new Case("bond-snapshot-bonding-none-stops-resend", PairingCoordinatorTest::bondSnapshotBondingNoneStopsResend),
+                new Case("bonding-deadline-then-bonded-is-success", PairingCoordinatorTest::bondingDeadlineThenBondedIsSuccess),
+                new Case("bonding-deadline-then-none-remains-failure", PairingCoordinatorTest::bondingDeadlineThenNoneRemainsFailure),
+                new Case("bonding-deadline-query-loss-then-bonded-is-success", PairingCoordinatorTest::bondingDeadlineQueryLossThenBondedIsSuccess),
+                new Case("dispatch-revocation-lists-live-conditions", PairingCoordinatorTest::dispatchRevocationListsLiveConditions),
                 new Case("diagnostic-no-bond-progress", PairingCoordinatorTest::diagnosticNoBondProgress),
                 new Case("unknown-bond-at-deadline-clears-timers", PairingCoordinatorTest::unknownBondAtDeadlineClearsTimers),
                 new Case("diagnostic-peer-event-failure", PairingCoordinatorTest::diagnosticPeerEventFailure),
@@ -270,6 +274,128 @@ public final class PairingCoordinatorTest {
             checks.equal(dispatches, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "), "clock advance causes no resend");
             checks.equal(0, fixture.log.countContaining(" source=RETRY_DEADLINE "), "no retry callback");
             checks.equal(0, fixture.log.countContaining(" source=ROUND_DEADLINE "), "no round-deadline callback");
+        }
+    }
+
+    private static void bondingDeadlineThenBondedIsSuccess(Checks checks) throws Exception {
+        try (Fixture fixture = new Fixture("bonding-deadline-bonded")) {
+            PairingCoordinator.observe("DOCKED");
+            fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
+            fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
+            int dispatches = fixture.log.countContaining("reason=DELEGATE_DISPATCHING ");
+
+            fixture.device.setBondStateForTest(BluetoothDevice.BOND_BONDING);
+            fixture.sendBondEvent(BluetoothDevice.BOND_BONDING);
+            fixture.log.awaitEvent("BONDING_NO_RETRY", "BOND_EVENT");
+            SystemClock.advanceForTest(PairingPolicy.ROUND_TIMEOUT_MS);
+
+            String expired = fixture.log.awaitEvent("ROUND_DEADLINE_WHILE_BONDING", "ROUND_DEADLINE");
+            checks.isTrue(expired.contains(" query_ms="), "bonding deadline remains a concrete observation");
+            checks.equal(0, fixture.registration().handler.pendingCountForTest(),
+                    "expired BONDING clears the one-shot deadline");
+
+            fixture.device.setBondStateForTest(BluetoothDevice.BOND_BONDED);
+            fixture.sendBondEvent(BluetoothDevice.BOND_BONDED);
+            fixture.log.awaitEvent("PAIRING_SUCCEEDED", "BOND_EVENT");
+            checks.equal(0, fixture.log.countContaining("reason=ALREADY_BONDED "),
+                    "late BONDED is credited to this attachment");
+            checks.equal(dispatches, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "),
+                    "expired BONDING does not resend");
+            checks.equal(0, fixture.registration().handler.pendingCountForTest(),
+                    "successful late BONDED leaves no timer");
+        }
+    }
+
+    private static void bondingDeadlineThenNoneRemainsFailure(Checks checks) throws Exception {
+        try (Fixture fixture = new Fixture("bonding-deadline-none")) {
+            PairingCoordinator.observe("DOCKED");
+            fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
+            fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
+            int dispatches = fixture.log.countContaining("reason=DELEGATE_DISPATCHING ");
+
+            fixture.device.setBondStateForTest(BluetoothDevice.BOND_BONDING);
+            fixture.sendBondEvent(BluetoothDevice.BOND_BONDING);
+            fixture.log.awaitEvent("BONDING_NO_RETRY", "BOND_EVENT");
+            SystemClock.advanceForTest(PairingPolicy.ROUND_TIMEOUT_MS);
+            fixture.log.awaitEvent("ROUND_DEADLINE_WHILE_BONDING", "ROUND_DEADLINE");
+            int deadlineCallbacks = fixture.log.countContaining(" source=ROUND_DEADLINE ");
+
+            fixture.device.setBondStateForTest(BluetoothDevice.BOND_NONE);
+            fixture.sendBondEvent(BluetoothDevice.BOND_NONE);
+            String failure = fixture.log.awaitEvent("PAIRING_FAILED_NO_PEER_EVENT", "BOND_EVENT");
+            checks.isTrue(failure.contains(" unbond_reason=-1"), "NONE failure keeps existing diagnostics");
+            checks.equal(0, fixture.registration().handler.pendingCountForTest(),
+                    "late NONE leaves no retry timer");
+            checks.equal(dispatches, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "),
+                    "late NONE does not resend");
+            SystemClock.advanceForTest(60_000);
+            settle(30);
+            checks.equal(deadlineCallbacks, fixture.log.countContaining(" source=ROUND_DEADLINE "),
+                    "expired round produces no second deadline callback");
+        }
+    }
+
+    private static void bondingDeadlineQueryLossThenBondedIsSuccess(Checks checks) throws Exception {
+        try (Fixture fixture = new Fixture("bonding-deadline-query-loss")) {
+            PairingCoordinator.observe("DOCKED");
+            fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
+            fixture.log.awaitEvent("DELEGATE_COMMAND_FAILED", "COMMAND");
+            int dispatches = fixture.log.countContaining("reason=DELEGATE_DISPATCHING ");
+
+            fixture.device.setBondStateForTest(BluetoothDevice.BOND_BONDING);
+            fixture.sendBondEvent(BluetoothDevice.BOND_BONDING);
+            fixture.log.awaitEvent("BONDING_NO_RETRY", "BOND_EVENT");
+            fixture.device.setBondStateForTest(-1);
+            SystemClock.advanceForTest(PairingPolicy.ROUND_TIMEOUT_MS);
+
+            fixture.log.awaitEvent("ROUND_DEADLINE_WHILE_BONDING", "ROUND_DEADLINE");
+            checks.equal(0, fixture.registration().handler.pendingCountForTest(),
+                    "unknown bond during expired BONDING leaves no callback loop");
+            int queries = fixture.device.bondStateQueryCountForTest();
+            SystemClock.advanceForTest(5_000);
+            settle(30);
+            checks.equal(queries, fixture.device.bondStateQueryCountForTest(),
+                    "query loss after the deadline does not trigger more binder reads");
+            checks.equal(1, fixture.log.countContaining(" source=ROUND_DEADLINE "),
+                    "BONDING deadline callback executes exactly once");
+            checks.equal(0, fixture.log.countContaining("reason=ALREADY_BONDED "),
+                    "success is not preclassified while only binder is lost");
+
+            fixture.device.setBondStateForTest(BluetoothDevice.BOND_BONDED);
+            fixture.sendBondEvent(BluetoothDevice.BOND_BONDED);
+            fixture.log.awaitEvent("PAIRING_SUCCEEDED", "BOND_EVENT");
+            checks.equal(0, fixture.log.countContaining("reason=ALREADY_BONDED "),
+                    "event BONDED after query loss is this round's success");
+            checks.equal(dispatches, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "),
+                    "query loss then BONDED sends nothing");
+        }
+    }
+
+    private static void dispatchRevocationListsLiveConditions(Checks checks) throws Exception {
+        CountDownLatch releaseDispatch = new CountDownLatch(1);
+        try (Fixture fixture = new Fixture("dispatch-revoked-conditions")) {
+            try {
+                CountDownLatch dispatchEntered = new CountDownLatch(1);
+                fixture.adapter.gateEnabledQueryForTest(2, dispatchEntered, releaseDispatch);
+                PairingCoordinator.observe("DOCKED");
+                fixture.log.awaitEvent("REQUEST_KNOWN", "PHYSICAL_EDGE");
+                checks.isTrue(dispatchEntered.await(2, TimeUnit.SECONDS), "dispatch preflight reached the gate");
+
+                PairingCoordinator.observe("UNDOCKED");
+                fixture.log.awaitEvent("UNDOCKED", "PHYSICAL_EDGE");
+                fixture.device.setBondStateForTest(-1);
+                releaseDispatch.countDown();
+
+                String revoked = fixture.log.awaitEvent("DISPATCH_REVOKED", "COMMAND");
+                checks.isTrue(revoked.contains(" conditions="), "revocation names its conditions");
+                checks.isTrue(revoked.contains("dock=UNDOCKED"), "physical revocation is explicit");
+                checks.isTrue(revoked.contains("policy=generation_mismatch"), "policy revocation is explicit");
+                checks.isTrue(revoked.contains("bond_state=UNKNOWN(-1)"), "unknown bond query is explicit");
+                checks.equal(0, fixture.log.countContaining("reason=DELEGATE_DISPATCHING "),
+                        "revoked dispatch remains unsent");
+            } finally {
+                releaseDispatch.countDown();
+            }
         }
     }
 

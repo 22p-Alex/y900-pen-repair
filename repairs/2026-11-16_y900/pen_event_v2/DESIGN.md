@@ -2,7 +2,7 @@
 
 版本：评审定稿 v1（2026-11-16）
 适用：Lenovo Y900 / TB522FU，移植 ColorOS 17（OPD2511，SDK 37，sun 平台），Lenovo Tab Pen Pro 2（`DC:EB:4D:06:AC:79`）
-状态：三层设计已落地；第一层现已交付本地源码、测试与 APK，尚未部署。2026-11-17 实际审阅**暂不通过**，修正意见与返工验收见 [reviewer/FIRST_LAYER_REVIEW.md](reviewer/FIRST_LAYER_REVIEW.md)：TX 不得作为弹窗许可门；卡片 revision 不得使关闭或 callback 资源清理失效；服务 owner 重建必须重新握手；5000ms 请求 TTL 尚待业务策略与实测依据。
+状态：三层设计已落地。2026-11-17 第一层返工通过独立14项回归、45项性质测试与签名/条目核验，已安装并完成热启动物理验收：连接、电量弹窗、振动及自动关闭正常；冷启动发现厂商 CoreService 尚未自启，正补一次性系统服务启动入口。第二/三层尚未实施。首版失败证据保留于 reviewer/FIRST_LAYER_REVIEW.md，当前结论见 reviewer/REVISION_REVIEW.md。5秒请求TTL仍为暂定值，未证明硬件延迟上界。
 
 本文件是唯一设计依据。子代理只在各自子目录内实现，不得改动本文件的结论。
 
@@ -134,7 +134,7 @@ d8 无独立可执行文件，调用方式：`java -cp lib/d8.jar com.android.to
 | `WAIT_IDENTITY` | 已订阅，身份未就绪 | 身份解析失败 | BOND / NAME / ACL / 适配器 STATE 事件 |
 | `RESOLVING` | 正在解析身份与管理器契约 | 上述事件到达 | 成功或失败 |
 | `READY` | 契约成立，卡片通路可用 | 解析成功 | 依赖失效或进程死亡 |
-| `DEGRADED` | 曾 READY，现依赖失效 | 蓝牙关闭 / ACL 断开 / 管理器 binder 死亡 | 依赖恢复事件 |
+| `DEGRADED` | 曾 READY，现依赖失效 | 蓝牙关闭 / ACL 断开 / 当前 Service owner 销毁 | 依赖恢复事件 |
 | `ERROR` | 静态契约不符（ROM 版本、APK 哈希、类结构） | 静态校验失败 | 人工介入，不自动重试 |
 
 `WAIT_IDENTITY` 与 `ERROR` 必须区分：前者可重试，后者重试无意义。当前实现把两者都变成一次抛异常，这是根因之一。
@@ -153,19 +153,21 @@ d8 无独立可执行文件，调用方式：`java -cp lib/d8.jar com.android.to
 | `HID_STATE` | `android.bluetooth.input.profile.action.CONNECTION_STATE_CHANGED` | HID 连接策略 |
 | `SCREEN_ON` / `SCREEN_OFF` | Intent 广播 | 弹窗允许条件 |
 | `DOCK_SETTING` | `Settings.Global` ContentObserver | 原生侧磁吸同步 |
-| `BINDER_DIED` | DeathRecipient | 管理器重建、重新解析 |
+| `SERVICE_OWNER_CHANGED` | CoreService onCreate/onDestroy 的真实 hook | owner 退休、重新握手；应用监听不重复登记 |
+| `CALLBACK_BINDER_DIED` | callback 的 DeathRecipient | 清理该登记 token 的 callback/death 资源 |
 | `CHANNEL_DIED` | netlink 线程异常退出 | 通道重建 + 对账 |
 | `DEADLINE` | 一次性定时器 | 连接/握手/卡片超时 |
 
 ### 5.3 弹窗谓词
 
-$$\mathrm{Show} = D \land A \land C \land R \land U$$
+$$\mathrm{Show} = D \land A \land C \land R \land U \land B$$
 
 - $D$：仍然吸附
 - $A$：屏幕状态允许显示
 - $C$：目标笔已连接
 - $R$：原生桥接处于 `READY`
 - $U$：存在一次有效且尚未显示的吸附请求
+- $B$：电量已知且处于0–100；TX仅为充电数据，不作为显示许可
 
 当前实现里 $U$ 是瞬时检查，不成立就丢弃。本设计把 $U$ 改成**持久请求**，这是修复弹窗的关键之一。电量未知时不得伪造数值。
 
@@ -265,7 +267,9 @@ IntentFilter 在现有 8 个 action 基础上补 `BOND_STATE_CHANGED`、`NAME_CH
 
 ### 6.11 进程死亡与重启
 
-管理器 binder 注册 DeathRecipient；原生进程重建后重新走静态段 + 动态段。控制器重启后通过状态文件与快照握手恢复，不依赖"未来的边沿事件"。
+实机ROM证明 k0→g→Object 无 Binder/IInterface，不能登记所谓 manager DeathRecipient。真实 CoreService onCreate/onDestroy 驱动 owner 退休与重新握手；每次onCreate从当前Service重新读b，Observer/Receiver只在应用Context登记一次。callback Binder死亡仅按登记token清理，不代表manager死亡。原生进程重建后重走静态段和动态段，控制器重启后通过状态文件与快照握手恢复。
+
+开机入口也必须存在。返工APK冷启动观察到BLE进程未运行，正常am start-service进入CoreService后即READY。因此在既有launcher完成Vector与enable配置后安排一次系统start-service，关闭继承的launcher锁fd9；不建立额外ticker、守护进程或TERM补救。该入口与运行期桥接订阅各有职责。
 
 运行期恢复并入现有 Controller，覆盖整个生命周期，不再需要独立的开机观察器。
 
@@ -313,7 +317,7 @@ $\Delta t = 250\ \mathrm{ms}$、$T = 1\ \mathrm{h}$ 时 $N_{\text{poll}} = 14400
 | P1 | 订阅先行 | 任何动态身份解析前，ContentObserver 与 BroadcastReceiver 已注册 |
 | P2 | 失败可重试 | 身份失败后监听仍在；四类事件任一到达即重试；成功后不重复注册 |
 | P3 | 弹窗 latch | 依赖晚到时补发且只发一次；取笔/过期/已显示三种撤销 |
-| P4 | 迟到回调拒绝 | 代次或 revision 不匹配的回调不弹卡、不回退状态 |
+| P4 | 按任务职责拒绝迟到回调 | LINK_STATE拒绝旧epoch/revision；RESOURCE_REGISTRATION允许同owner/epoch跨card revision，注销与死亡只清理匹配登记token，旧owner任务不可复活 |
 | P5 | 状态自述 | 每次相位迁移写结构化状态，失败路径同样写 |
 | P6 | primed 保留 | 进程启动首次刷新不弹卡 |
 
@@ -400,14 +404,8 @@ $\Delta t = 250\ \mathrm{ms}$、$T = 1\ \mathrm{h}$ 时 $N_{\text{poll}} = 14400
 
 ## 14. 离线验收设施现状（主代理已独立复跑核实）
 
-`harness/` 已交付并可一条命令运行：`bash harness/run.sh`。主代理实际复跑结果：
+`harness/` 已交付，可运行 `bash harness/run.sh`。主代理修正了TX语义和P4任务职责后，参考实现45用例/1378断言全绿；缺陷模型26条预期失败；12个定向负控制均检出指定失败，0运行错误。
 
-- 参考实现：45 个用例、1379 条断言全绿。
-- 当前缺陷变体：27 条预期失败，覆盖 P1 / P2 / P3 / P5。
-- 另有 11 个定向变异对照，P1–P6 每条性质都有独立会失败的反例，证明测试台不是空转。
+真实类已接入，生产源码与测试接点差异已审阅：返工真实类45用例/1424断言全绿；首版原7项与新增7项独立回归全部通过；原17项/50检查与返工15项/49检查通过。实际Binder线程竞争仍以实机为限，不把协作fixture等同完整Android。
 
-真实 `NativeBridge` 尚未接入。接入模板：`harness/example-adapters/harness/example/RealNativeBridgeAdapter.java`，需要映射 `boot(Context)`、真实状态快照、实际回调捕获、成功弹卡入口、相位与文件写入观察、真实 TTL 以及 `/proc` 与文件路径接点。JVM hook 桩是协作式 fixture，不会自动改写任意方法字节码，接入时需要按模板显式桥接。
-
-`probes/` 已交付只读采集脚本与判读标准；Java 探针已由主代理用本地 android-28 + d8 实际编译通过，产物 `probes/build/dex/classes.dex`（sha256 `baea61a7…`）。编译时修正了一处 API 33 兼容问题：`Context.RECEIVER_EXPORTED` 与对应 `registerReceiver` 重载在 API 28 不存在，改为反射调用并传常量 2，与既有 `NativeBootEvents.java` 一致。
-
-两项设施都还没有实机结果，设备未连接。
+本次实机记录：有线HA2Q67G1；新版PID15535/starttime9750/boot_id匹配，phase=READY；首刷revision0/request=null。用户已确认取笔、吸附、写字的连接/弹窗/振动正常，真实TX=0吸附显示、取笔提前关闭、TX后自动关闭4511/4518ms通过。最近一条请求在19ms完成桥接依赖与显示；此样本不能证明5秒TTL对所有慢恢复场景合理。首次冷启动无厂商BLE进程，一次性开机入口正在补齐。probes的hall唤醒和sysfs_notify实测尚未完成，第二/三层不能宣称完成。
